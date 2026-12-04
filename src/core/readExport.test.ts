@@ -74,7 +74,7 @@ describe('readExport', () => {
       `${dir}following_hashtags.json`,
       JSON.stringify({ relationships_following_hashtags: [newFollowingEntry('pizza', '2020-01-01T00:00:00Z')] }),
     )
-    const bytes = await zip.generateAsync({ type: 'uint8array' })
+    const bytes = await zip.generateAsync({ type: 'arraybuffer' })
 
     const result = await readExport([new File([bytes], 'instagram-export.zip')])
 
@@ -109,7 +109,7 @@ describe('readExport', () => {
   it('explains what to request when the export has no follower lists', async () => {
     const zip = new JSZip()
     zip.file('your_instagram_activity/likes/liked_posts.json', '[]')
-    const bytes = await zip.generateAsync({ type: 'uint8array' })
+    const bytes = await zip.generateAsync({ type: 'arraybuffer' })
 
     await expect(readExport([new File([bytes], 'export.zip')])).rejects.toThrow(
       /Followers and following/,
