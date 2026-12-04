@@ -1,9 +1,11 @@
 import { clear, get, set } from 'idb-keyval'
 import { EMPTY_DATA, type FollowExport, type SavedData } from '@/core'
 
-// Everything lives in this browser's IndexedDB. Nothing is sent anywhere.
+// Everything is stored in this browser: IndexedDB for the data, plus one localStorage flag.
+// Nothing is sent anywhere.
 const SAVED = 'saved-data'
 const LATEST = 'latest-export'
+const PACE_NOTE = 'pace-note'
 
 export interface Stored {
   saved: SavedData
@@ -18,4 +20,11 @@ export async function loadStored(): Promise<Stored> {
 
 export const storeSaved = (saved: SavedData) => set(SAVED, saved)
 export const storeLatest = (latest: NonNullable<Stored['latest']>) => set(LATEST, latest)
-export const deleteEverything = () => clear()
+
+export const isPaceNoteDismissed = () => localStorage.getItem(PACE_NOTE) === 'dismissed'
+export const dismissPaceNote = () => localStorage.setItem(PACE_NOTE, 'dismissed')
+
+export async function deleteEverything() {
+  localStorage.removeItem(PACE_NOTE)
+  await clear()
+}

@@ -1,9 +1,10 @@
 import { UserMinus, UserPlus } from 'lucide-react'
-import { profileUrl, type Changes } from '@/core'
+import type { Changes } from '@/core'
 import { formatDate, plural } from '@/app/lib/format'
 import { Avatar } from './Avatar'
 import { EmptyState } from './EmptyState'
 import { ExportDrop } from './ExportDrop'
+import { ProfileLink } from './ProfileLink'
 
 function NameList({ names, empty }: { names: string[]; empty: string }) {
   if (!names.length) return <p className="py-4 text-sm text-muted-foreground">{empty}</p>
@@ -12,14 +13,9 @@ function NameList({ names, empty }: { names: string[]; empty: string }) {
       {names.map((name) => (
         <li key={name} className="flex items-center gap-3 py-2.5">
           <Avatar username={name} className="size-8 text-sm" />
-          <a
-            href={profileUrl(name)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="truncate font-medium hover:underline"
-          >
+          <ProfileLink username={name} className="truncate font-medium hover:underline">
             @{name}
-          </a>
+          </ProfileLink>
         </li>
       ))}
     </ul>
@@ -31,10 +27,11 @@ export function ChangesView({
   onOlderExport,
 }: {
   changes: Changes | undefined
-  onOlderExport: (files: File[]) => Promise<void>
+  /** Adds an older export to the history. Absent in demo mode, which never touches saved data. */
+  onOlderExport?: (files: File[]) => Promise<void>
 }) {
-  const olderDrop = (
-    <ExportDrop compact onFiles={onOlderExport} label="Or compare with an older export you still have" />
+  const olderDrop = onOlderExport && (
+    <ExportDrop compact onFiles={onOlderExport} label="Have an older export? Add it to compare" />
   )
   if (!changes) {
     return (
@@ -47,12 +44,11 @@ export function ChangesView({
       </div>
     )
   }
-  const since = changes.since ? `since ${formatDate(changes.since)}` : 'since your older export'
   return (
     <div className="space-y-6">
       <p className="text-muted-foreground">
-        Changes {since}: {plural(changes.unfollowedYou.length, 'unfollow')} and{' '}
-        {plural(changes.newFollowers.length, 'new follower')}.
+        Since your export from {formatDate(changes.since)}: {plural(changes.unfollowedYou.length, 'unfollow')}{' '}
+        and {plural(changes.newFollowers.length, 'new follower')}.
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-xl border bg-card p-4">

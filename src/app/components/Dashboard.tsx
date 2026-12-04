@@ -1,16 +1,19 @@
 import { Check, ExternalLink, Layers, Search, Star, StarOff, X } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
-import { analyze, profileUrl, type Account, type SortOrder } from '@/core'
+import { toast } from 'sonner'
+import { analyze, type Account, type SortOrder } from '@/core'
 import { Button } from '@/app/components/ui/button'
 import { Input } from '@/app/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/app/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/app/components/ui/tabs'
 import { formatMonthYear, plural } from '@/app/lib/format'
-import { cn } from '@/app/lib/utils'
+import { dismissPaceNote, isPaceNoteDismissed } from '@/app/lib/storage'
 import type { CloutStore, Session } from '@/app/useCloutStore'
 import { AccountList } from './AccountList'
 import { ChangesView } from './ChangesView'
 import { EmptyState } from './EmptyState'
+import { useProfileLinks } from '@/app/lib/profileLinks'
+import { ProfileLink } from './ProfileLink'
 import { ReviewMode } from './ReviewMode'
 import { StatsBar } from './StatsBar'
 
@@ -46,17 +49,28 @@ function IconAction({
 }
 
 function OpenProfile({ username }: { username: string }) {
-  return (
-    <Button variant="outline" size="lg" asChild className="hidden px-3 sm:inline-flex">
-      <a
-        href={profileUrl(username)}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Open @${username}'s profile`}
+  const linksEnabled = useProfileLinks()
+  const className = 'hidden px-3 sm:inline-flex'
+  if (!linksEnabled) {
+    return (
+      <Button
+        variant="outline"
+        size="lg"
+        disabled
+        className={className}
+        title="Demo accounts are made up, so there's no profile to open"
       >
         <ExternalLink aria-hidden />
         Open profile
-      </a>
+      </Button>
+    )
+  }
+  return (
+    <Button variant="outline" size="lg" asChild className={className}>
+      <ProfileLink username={username} label={`Open @${username}'s profile`}>
+        <ExternalLink aria-hidden />
+        Open profile
+      </ProfileLink>
     </Button>
   )
 }
@@ -77,7 +91,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
   const [query, setQuery] = useState('')
   /** Fixed when review starts, so ticking people off doesn't reshuffle the queue mid-review. */
   const [reviewQueue, setReviewQueue] = useState<Account[]>()
-  const [paceDismissed, setPaceDismissed] = useState(() => localStorage.getItem('pace-note') === 'dismissed')
+  const [paceDismissed, setPaceDismissed] = useState(isPaceNoteDismissed)
   const deferredQuery = useDeferredValue(query.trim().toLowerCase().replace(/^@/, ''))
 
   const analysis = useMemo(
@@ -95,6 +109,15 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
   )
   const todo = analysis.notFollowingBack.filter((a) => !done.has(a.username))
   const doneCount = analysis.notFollowingBack.length - todo.length
+
+  async function addOlderExport(files: File[]) {
+    const result = await store.loadExport(files)
+    toast.success(
+      result === 'older'
+        ? 'Older export added. Changes now compares against it.'
+        : 'That export is newer than the one loaded, so it is now the one on screen.',
+    )
+  }
 
   const tabs: { value: Tab; label: string; count?: number }[] = [
     { value: 'leaks', label: "Don't follow back", count: analysis.stats.notFollowingBack },
@@ -183,7 +206,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
             size="icon-sm"
             aria-label="Dismiss"
             onClick={() => {
-              localStorage.setItem('pace-note', 'dismissed')
+              dismissPaceNote()
               setPaceDismissed(true)
             }}
           >
@@ -281,7 +304,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
                   <IconAction
                     label={`Stop keeping @${a.username}`}
                     onClick={() => store.toggleKeep(a.username)}
-                    className={cn('text-muted-foreground')}
+                    className="text-muted-foreground"
                   >
                     <StarOff aria-hidden />
                   </IconAction>
@@ -292,7 +315,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
         </TabsContent>
 
         <TabsContent value="changes" className="mt-4">
-          <ChangesView changes={store.changes} onOlderExport={store.compareWithOlder} />
+          <ChangesView changes={store.changes} onOlderExport={session.demo ? undefined : addOlderExport} />
         </TabsContent>
       </Tabs>
 

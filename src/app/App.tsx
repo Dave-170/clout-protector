@@ -13,6 +13,7 @@ import { ExportDrop } from './components/ExportDrop'
 import { ExportGuide } from './components/ExportGuide'
 import { Mascot, Wordmark } from './components/Logo'
 import { NotAffiliated } from './components/PrivacyNote'
+import { ProfileLinksContext } from './lib/profileLinks'
 import { SettingsDialog } from './components/SettingsDialog'
 import { Welcome } from './components/Welcome'
 import { useCloutStore } from './useCloutStore'
@@ -34,9 +35,13 @@ export function App() {
   }, [status, session?.takenAt, session?.demo])
 
   async function loadExport(files: File[]) {
-    await store.loadExport(files)
+    const result = await store.loadExport(files)
     setLoadOpen(false)
-    toast.success('Export loaded.')
+    toast.success(
+      result === 'older'
+        ? 'That export is older than the one on screen, so it was added to your history for comparing.'
+        : 'Export loaded.',
+    )
   }
 
   return (
@@ -74,17 +79,19 @@ export function App() {
       </header>
 
       <main className="flex-1">
-        {status === 'loading' && (
-          <div className="grid min-h-[60dvh] place-items-center" aria-busy="true">
-            <Mascot className="size-20 animate-pulse" />
-          </div>
-        )}
-        {status === 'welcome' && <Welcome onFiles={loadExport} onDemo={store.startDemo} />}
-        {status === 'ready' && session && (
-          <Suspense fallback={<div className="min-h-[60dvh]" aria-busy="true" />}>
-            <Dashboard key={session.takenAt} session={session} store={store} />
-          </Suspense>
-        )}
+        <ProfileLinksContext value={!session?.demo}>
+          {status === 'loading' && (
+            <div className="grid min-h-[60dvh] place-items-center" aria-busy="true">
+              <Mascot className="size-20 animate-pulse" />
+            </div>
+          )}
+          {status === 'welcome' && <Welcome onFiles={loadExport} onDemo={store.startDemo} />}
+          {status === 'ready' && session && (
+            <Suspense fallback={<div className="min-h-[60dvh]" aria-busy="true" />}>
+              <Dashboard key={session.takenAt} session={session} store={store} />
+            </Suspense>
+          )}
+        </ProfileLinksContext>
       </main>
 
       <footer className="border-t">

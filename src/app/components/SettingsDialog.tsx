@@ -113,7 +113,7 @@ export function SettingsDialog({
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
-                  className="bg-destructive text-white hover:bg-destructive/90"
+                  className="bg-destructive-strong text-white hover:bg-destructive-strong/90"
                   onClick={() => {
                     void deleteAll().then(() => {
                       onOpenChange(false)

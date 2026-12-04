@@ -1,8 +1,9 @@
 import { useWindowVirtualizer } from '@tanstack/react-virtual'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { profileUrl, type Account } from '@/core'
+import type { Account } from '@/core'
 import { cn } from '@/app/lib/utils'
 import { Avatar } from './Avatar'
+import { ProfileLink } from './ProfileLink'
 
 const ROW_HEIGHT = 76
 
@@ -59,10 +60,8 @@ export function AccountList({
                 isDimmed && 'opacity-45',
               )}
             >
-              <a
-                href={profileUrl(account.username)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <ProfileLink
+                username={account.username}
                 className="flex min-w-0 flex-1 items-center gap-3 rounded-md hover:[&_p:first-child]:underline"
               >
                 <Avatar username={account.username} />
@@ -72,7 +71,7 @@ export function AccountList({
                   </p>
                   <p className="truncate text-sm text-muted-foreground">{detail(account)}</p>
                 </div>
-              </a>
+              </ProfileLink>
               <div className="flex shrink-0 items-center gap-1 sm:gap-2">{actions(account)}</div>
             </div>
           </li>

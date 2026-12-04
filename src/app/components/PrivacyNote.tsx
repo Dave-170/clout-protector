@@ -11,8 +11,8 @@ export function PrivacyNote() {
         <li>Your export is read inside this browser tab. It is never uploaded anywhere.</li>
         <li>No login, no password, no analytics and no trackers.</li>
         <li>
-          Your keep list, ticks and past exports are saved on this device only. You can delete all of it in
-          Settings at any time.
+          Your latest lists, keep list, ticks and past exports are saved on this device only, so they're still
+          here next time. You can delete all of it in Settings at any time.
         </li>
         <li>Clout Protector never follows or unfollows anyone. You do that yourself in Instagram.</li>
       </ul>

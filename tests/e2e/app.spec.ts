@@ -32,6 +32,45 @@ test('demo data: keep one person, tick one off', async ({ page }) => {
 
   await page.getByRole('tab', { name: /Kept/ }).click()
   await expect(page.getByRole('list', { name: 'Kept accounts' }).getByText(`@${firstName}`)).toBeVisible()
+
+  // Demo usernames are made up but could belong to real strangers, so nothing links to Instagram.
+  await expect(page.locator('a[href*="instagram.com"]')).toHaveCount(0)
+})
+
+test('an older export loaded later is compared the right way round', async ({ page }) => {
+  const entry = (username: string) => ({
+    title: username,
+    string_list_data: [{ href: `https://www.instagram.com/_u/${username}`, timestamp: 1_600_000_000 }],
+  })
+  async function exportZip(made: string, followers: string[]) {
+    const zip = new JSZip()
+    const date = new Date(made)
+    const dir = 'connections/followers_and_following/'
+    zip.file(`${dir}following.json`, JSON.stringify({ relationships_following: [entry('mutual_mo')] }), {
+      date,
+    })
+    zip.file(`${dir}followers_1.json`, JSON.stringify(followers.map(entry)), { date })
+    return Buffer.from(await zip.generateAsync({ type: 'arraybuffer' }))
+  }
+  const input = page.getByTestId('export-input')
+
+  await input.setInputFiles({
+    name: 'june.zip',
+    mimeType: 'application/zip',
+    buffer: await exportZip('2026-06-01T12:00:00Z', ['mutual_mo']),
+  })
+  await expect(page.getByTestId('leak-heading')).toHaveText('Zero clout leaks')
+
+  await page.getByRole('tab', { name: 'Changes' }).click()
+  await page.getByTestId('export-input').setInputFiles({
+    name: 'march.zip',
+    mimeType: 'application/zip',
+    buffer: await exportZip('2026-03-01T12:00:00Z', ['mutual_mo', 'flaky_fay']),
+  })
+
+  await expect(page.getByText(/Since your export from March 1, 2026/)).toBeVisible()
+  await expect(page.getByRole('link', { name: '@flaky_fay' })).toBeVisible()
+  await expect(page.getByText('Nobody. Your clout is holding.')).toHaveCount(0)
 })
 
 test('loading a real-shaped export zip shows who does not follow back', async ({ page }) => {

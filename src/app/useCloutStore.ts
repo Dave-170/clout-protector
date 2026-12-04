@@ -1,25 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  compareSnapshots,
+  compareWithPrevious,
   createDemoAccount,
   EMPTY_DATA,
   exportState,
   importState,
   readExport,
-  sameAccounts,
+  recordExport,
   toSnapshot,
   type Changes,
   type FollowExport,
   type SavedData,
-  type Snapshot,
 } from '@/core'
 import { deleteEverything, loadStored, storeLatest, storeSaved } from './lib/storage'
 
-/** How many past exports to remember for comparisons. */
-const MAX_SNAPSHOTS = 12
-
+/** The export on screen. */
 export interface Session {
   data: FollowExport
+  /** When Instagram made the export. */
   takenAt: number
   /** Demo sessions live in memory only and never touch saved data. */
   demo: boolean
@@ -27,17 +25,8 @@ export interface Session {
 
 type Status = 'loading' | 'welcome' | 'ready'
 
-/** Adds a new export to the saved data: remembers it, and forgets ticks on accounts no longer followed. */
-function withExport(saved: SavedData, data: FollowExport, takenAt: number): SavedData {
-  const snapshot = toSnapshot(data, takenAt)
-  const last = saved.snapshots.at(-1)
-  const snapshots =
-    last && sameAccounts(last, snapshot)
-      ? saved.snapshots
-      : [...saved.snapshots, snapshot].slice(-MAX_SNAPSHOTS)
-  const stillFollowing = new Set(snapshot.following)
-  return { ...saved, snapshots, done: saved.done.filter((name) => stillFollowing.has(name)) }
-}
+/** What happened to a loaded export: it's now on screen, or it was older and went into the history. */
+export type LoadResult = 'current' | 'older'
 
 const toggle = (list: string[], name: string) =>
   list.includes(name) ? list.filter((n) => n !== name) : [...list, name]
@@ -48,12 +37,19 @@ export function useCloutStore() {
   const [realSession, setRealSession] = useState<Session>()
   const [saved, setSaved] = useState<SavedData>(EMPTY_DATA)
   const [demoSaved, setDemoSaved] = useState<SavedData>(EMPTY_DATA)
-  /** An older export loaded by hand, compared against the current one without being saved. */
-  const [olderSnapshot, setOlderSnapshot] = useState<Snapshot>()
+  // Latest saved data, so actions can work out the next value and store it outside React's updaters.
+  const savedRef = useRef(saved)
+
+  const commitSaved = useCallback((next: SavedData) => {
+    savedRef.current = next
+    setSaved(next)
+    void storeSaved(next)
+  }, [])
 
   useEffect(() => {
     loadStored()
       .then(({ saved, latest }) => {
+        savedRef.current = saved
         setSaved(saved)
         if (latest) {
           const real = { ...latest, demo: false }
@@ -71,31 +67,29 @@ export function useCloutStore() {
   const updateActive = useCallback(
     (change: (s: SavedData) => SavedData) => {
       if (demo) setDemoSaved(change)
-      else
-        setSaved((current) => {
-          const next = change(current)
-          void storeSaved(next)
-          return next
-        })
+      else commitSaved(change(savedRef.current))
     },
-    [demo],
+    [demo, commitSaved],
   )
 
-  const loadExport = useCallback(async (files: File[]) => {
-    const data = await readExport(files)
-    const takenAt = Date.now()
-    const real = { data, takenAt, demo: false }
-    setSaved((current) => {
-      const next = withExport(current, data, takenAt)
-      void storeSaved(next)
-      return next
-    })
-    await storeLatest({ data, takenAt })
-    setOlderSnapshot(undefined)
-    setSession(real)
-    setRealSession(real)
-    setStatus('ready')
-  }, [])
+  /**
+   * Loads a real export. The newest export goes on screen; an older one is only added to the history,
+   * so the Changes tab can compare against it.
+   */
+  const loadExport = useCallback(
+    async (files: File[]): Promise<LoadResult> => {
+      const { exportedAt, ...data } = await readExport(files)
+      commitSaved(recordExport(savedRef.current, toSnapshot(data, exportedAt)))
+      if (realSession && exportedAt < realSession.takenAt) return 'older'
+      const real = { data, takenAt: exportedAt, demo: false }
+      await storeLatest({ data, takenAt: exportedAt })
+      setSession(real)
+      setRealSession(real)
+      setStatus('ready')
+      return 'current'
+    },
+    [commitSaved, realSession],
+  )
 
   const startDemo = useCallback(() => {
     const account = createDemoAccount()
@@ -104,48 +98,32 @@ export function useCloutStore() {
       done: [],
       snapshots: [account.previous, toSnapshot(account.export, account.takenAt)],
     })
-    setOlderSnapshot(undefined)
     setSession({ data: account.export, takenAt: account.takenAt, demo: true })
     setStatus('ready')
   }, [])
 
   const exitDemo = useCallback(() => {
     setSession(realSession)
-    setOlderSnapshot(undefined)
     setStatus(realSession ? 'ready' : 'welcome')
   }, [realSession])
 
-  const compareWithOlder = useCallback(async (files: File[]) => {
-    const data = await readExport(files)
-    setOlderSnapshot(toSnapshot(data, 0))
-  }, [])
-
   /** Replaces the saved keep list, ticks and past exports with the ones in the file. */
-  const importData = useCallback((text: string) => {
-    const imported = importState(text)
-    setSaved(imported)
-    void storeSaved(imported)
-  }, [])
+  const importData = useCallback((text: string) => commitSaved(importState(text)), [commitSaved])
 
   const deleteAll = useCallback(async () => {
     await deleteEverything()
+    savedRef.current = EMPTY_DATA
     setSaved(EMPTY_DATA)
     setDemoSaved(EMPTY_DATA)
     setSession(undefined)
     setRealSession(undefined)
-    setOlderSnapshot(undefined)
     setStatus('welcome')
   }, [])
 
-  const changes: Changes | undefined = useMemo(() => {
-    const current = session && toSnapshot(session.data, session.takenAt)
-    if (!current) return undefined
-    if (olderSnapshot) return compareSnapshots(olderSnapshot, current)
-    const snapshots = active.snapshots
-    const latestIndex = snapshots.findLastIndex((s) => sameAccounts(s, current))
-    const before = latestIndex > 0 ? snapshots[latestIndex - 1] : undefined
-    return before && compareSnapshots(before, current)
-  }, [session, active.snapshots, olderSnapshot])
+  const changes: Changes | undefined = useMemo(
+    () => session && compareWithPrevious(active.snapshots, toSnapshot(session.data, session.takenAt)),
+    [session, active.snapshots],
+  )
 
   return {
     status,
@@ -159,7 +137,6 @@ export function useCloutStore() {
     loadExport,
     startDemo,
     exitDemo,
-    compareWithOlder,
     exportData: () => exportState(saved),
     importData,
     deleteAll,
