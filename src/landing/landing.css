@@ -536,8 +536,10 @@ main {
   color: var(--sc-ink-soft);
 }
 .cp-barrier {
+  --cp-barrier-h: clamp(5rem, 14vh, 8rem);
+  --cp-ghost-w: clamp(6.5rem, 13vw, 10rem);
   position: relative;
-  height: clamp(5rem, 14vh, 8rem);
+  height: var(--cp-barrier-h);
   margin: 0 3rem 0 var(--sc-gutter);
 }
 .cp-barrier__rope {
@@ -573,11 +575,15 @@ main {
   background: var(--cp-silver);
 }
 /* Left outside, peeking back in over the rope. */
+/* The ghost stands behind the rope's sag, as in the logo: the rope crosses its lower body, below the
+   mouth, so the face stays clear. The rope runs from 10 to 70 to 10 in a 60-unit-tall box that fills
+   the top 60% of the barrier (after a 0.5rem inset), so at 80% across it sits 29.2/60 of the way down.
+   The ghost's hem line is 61% of the way down its own square box. */
 .cp-barrier__ghost {
   position: absolute;
-  right: -1.5rem;
-  bottom: 30%;
-  width: clamp(4.5rem, 9vw, 7rem);
+  left: calc(80% - var(--cp-ghost-w) / 2);
+  top: calc(0.5rem + var(--cp-barrier-h) * 0.6 * 29.2 / 60 - var(--cp-ghost-w) * 0.61);
+  width: var(--cp-ghost-w);
   height: auto;
   opacity: var(--cp-rope-draw, 0);
   transform: translate3d(calc((1 - var(--cp-rope-draw, 0)) * 3rem), 0, 0);
