@@ -8,3 +8,5 @@ playwright-report
 private
 lab
 src/app/components/ui
+src/landing/scrollcraft.js
+src/landing/scrollcraft.css

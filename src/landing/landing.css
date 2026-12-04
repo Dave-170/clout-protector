@@ -1,0 +1,711 @@
+/* Clout Protector landing page. Split stage: inside the rope on the left, outside on the right.
+   The engine (scrollcraft.css) is themed through its tokens only. */
+
+:root {
+  --cp-in: #0c0f0d; /* inside the rope */
+  --cp-out: #181d1a; /* outside: a cooler, greyer pavement */
+  --cp-silver: #c9d1cb;
+  --cp-rope: #34d17a;
+  --cp-rope-dark: #1f8a4c;
+  --cp-lane: clamp(3.5rem, 6vw, 6rem); /* room either side of the post */
+
+  --sc-canvas: var(--cp-in);
+  --sc-surface: #141816;
+  --sc-ink: #eef2ee;
+  --sc-ink-soft: #a9b5ad;
+  --sc-accent: var(--cp-rope);
+  --sc-accent-ink: #06120b;
+  --sc-font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --sc-font-text: 'Inter Variable', system-ui, sans-serif;
+  --sc-font-mono: 'Inter Variable', system-ui, sans-serif;
+  --sc-shadow-color: 150 20% 3%;
+  --sc-z-stage: 2;
+}
+
+html {
+  background: var(--cp-in);
+}
+body.cp {
+  background: var(--cp-in);
+  /* Light text on dark: a touch more leading and weight than the light-mode default. */
+  line-height: 1.66;
+  font-weight: 420;
+}
+.cp-defs {
+  position: absolute;
+}
+.cp-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------- the divider --
+   Fixed chrome. The outside ground and the post travel together; landing.ts
+   writes --cp-collapse (0 to 1) as the close act arrives. */
+.cp-ground {
+  position: fixed;
+  inset: 0 0 0 50%;
+  background: var(--cp-out);
+  z-index: 0;
+  transform: translate3d(calc(var(--cp-collapse, 0) * (50vw - 3rem)), 0, 0);
+}
+.cp-post {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  z-index: 1;
+  transform: translate3d(calc(var(--cp-collapse, 0) * (50vw - 3rem)), 0, 0);
+}
+.cp-post__pole {
+  position: absolute;
+  left: -3px;
+  width: 6px;
+  top: 5.25rem;
+  bottom: 1.25rem;
+  background: var(--cp-silver);
+  border-radius: 3px;
+  overflow: hidden;
+}
+/* How far the argument has got: the rope colour climbs down the post. */
+.cp-post__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--cp-rope);
+  transform-origin: top;
+  transform: scaleY(var(--cp-page, 0));
+}
+.cp-post__knob {
+  position: absolute;
+  top: 4.25rem;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cp-silver);
+  box-shadow: var(--sc-edge);
+}
+.cp-post__base {
+  position: absolute;
+  bottom: 0.75rem;
+  left: -16px;
+  width: 32px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cp-silver);
+}
+.cp-post__label {
+  position: absolute;
+  top: 4.1rem;
+  font-size: var(--sc-t-xs);
+  font-weight: 600;
+  letter-spacing: var(--sc-track-wide);
+  text-transform: uppercase;
+  color: var(--sc-ink-soft);
+  white-space: nowrap;
+}
+.cp-post__label--in {
+  right: 1.25rem;
+}
+.cp-post__label--out {
+  left: 1.25rem;
+  opacity: calc(1 - var(--cp-collapse, 0) * 3);
+}
+
+/* ------------------------------------------------------------------ layout -- */
+main {
+  position: relative;
+  z-index: 2;
+}
+.cp-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.cp-col {
+  position: relative;
+  min-width: 0;
+}
+.cp-col--in {
+  padding: 0 var(--cp-lane) 0 var(--sc-gutter);
+}
+.cp-col--out {
+  padding: 0 var(--sc-gutter) 0 var(--cp-lane);
+}
+
+/* ---------------------------------------------------------------- buttons -- */
+.cp-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  border-radius: var(--sc-r-pill);
+  background: var(--sc-accent);
+  color: var(--sc-accent-ink);
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--sc-e2);
+  transition:
+    transform var(--sc-d-fast) var(--sc-ease-out),
+    background-color var(--sc-d-fast) var(--sc-ease-out);
+}
+.cp-cta::after {
+  content: '→';
+  font-weight: 500;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cp-cta:hover {
+    background: color-mix(in oklab, var(--sc-accent) 86%, white);
+  }
+}
+.cp-cta:active {
+  transform: scale(0.97);
+}
+
+/* ------------------------------------------------------------------- hero -- */
+.cp-brand {
+  position: absolute;
+  top: 3.6rem;
+  left: var(--sc-gutter);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--sc-font-display);
+  font-weight: 600;
+  font-size: var(--sc-t-lg);
+  text-decoration: none;
+}
+.cp-brand__mark {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.cp-hero .cp-col--in {
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: clamp(3rem, 13vh, 8rem);
+}
+.cp-hero__copy {
+  max-width: 34rem;
+}
+.cp-hero__title {
+  font-size: clamp(2.9rem, 1.6rem + 4.4vw, 5.6rem);
+  font-weight: 700;
+  line-height: 0.98;
+}
+.cp-hero__sub {
+  margin: var(--sc-5) 0 var(--sc-6);
+  max-width: 30ch;
+  font-size: var(--sc-t-lg);
+  line-height: 1.45;
+  color: var(--sc-ink-soft);
+  text-wrap: pretty;
+}
+.cp-hero .cp-col--out {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding-top: clamp(6rem, 16vh, 10rem);
+  padding-bottom: 2rem;
+}
+.cp-hero__out {
+  margin: 0;
+  max-width: 19ch;
+  justify-self: end;
+  text-align: right;
+  font-family: var(--sc-font-display);
+  font-size: var(--sc-t-xl);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: var(--sc-track-snug);
+  text-wrap: balance;
+}
+.cp-scene {
+  position: relative;
+  align-self: end;
+  width: min(100%, 34rem);
+  aspect-ratio: 200 / 160;
+  justify-self: center;
+}
+.cp-plane {
+  position: absolute;
+  inset: 0;
+}
+.cp-plane__art {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+  /* Pointer lean, written by landing.ts on fine pointers only. Depth scales it. */
+  transform: translate3d(
+    calc(var(--cp-mx, 0) * var(--d, 0) * 14px),
+    calc(var(--cp-my, 0) * var(--d, 0) * 8px),
+    0
+  );
+}
+.cp-plane--far .cp-plane__art {
+  --d: 0.25;
+}
+.cp-plane--mid .cp-plane__art {
+  --d: 0.5;
+}
+.cp-plane--ghost .cp-plane__art {
+  --d: 0.85;
+}
+.cp-plane--rope .cp-plane__art {
+  --d: 1.3;
+}
+
+/* ------------------------------------------------------------------- sort -- */
+.cp-sort .cp-col {
+  padding-top: clamp(6rem, 15vh, 9rem);
+}
+.cp-lines {
+  position: relative;
+  min-height: 7.5rem;
+}
+.cp-line {
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--sc-font-display);
+  font-size: var(--sc-t-xl);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: var(--sc-track-snug);
+  text-wrap: balance;
+}
+.cp-sort .cp-col--out .cp-line {
+  inset: 0 0 auto auto;
+  text-align: right;
+}
+.cp-slots {
+  margin-top: var(--sc-6);
+  height: 16rem;
+}
+.cp-sort__rope {
+  display: none;
+}
+.cp-pile {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cp-js .cp-pile {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 0.95rem 0 0.35rem;
+  border-radius: var(--sc-r-pill);
+  background: #202722;
+  box-shadow: var(--sc-e2), var(--sc-edge);
+  font-size: var(--sc-t-sm);
+  font-weight: 550;
+  white-space: nowrap;
+  --g: 0; /* 0 = person, 1 = ghost */
+}
+.cp-js .cp-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.cp-tag__face {
+  position: relative;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  background: oklch(0.45 0.1 var(--h));
+}
+/* The ghost replaces the face as the name crosses to the outside. */
+.cp-tag__face::after {
+  content: '';
+  position: absolute;
+  inset: -0.15rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='40 18 60 92'%3E%3Cpath d='M48 102 L48 48 Q48 22 70 22 Q92 22 92 48 L92 102 Q86 96 81 102 Q75 108 70 102 Q65 96 59 102 Q53 108 48 102 Z' fill='%23e8ece9'/%3E%3Cellipse cx='62' cy='48' rx='4' ry='6' fill='%230b0d0c'/%3E%3Cellipse cx='78' cy='48' rx='4' ry='6' fill='%230b0d0c'/%3E%3Cellipse cx='70' cy='64' rx='3' ry='4' fill='%230b0d0c'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: var(--g);
+}
+.cp-tag__face {
+  background-color: color-mix(in oklab, oklch(0.45 0.1 var(--h)) calc((1 - var(--g)) * 100%), transparent);
+}
+.cp-tag__name {
+  opacity: calc(1 - var(--g) * 0.35);
+}
+.cp-tag.is-ghost .cp-tag__name {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.cp-tag.is-ghost {
+  background: #1d2320;
+}
+.cp-sample {
+  position: absolute;
+  left: 50%;
+  bottom: 1.75rem;
+  translate: -50% 0;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--sc-r-pill);
+  background: var(--cp-in);
+  font-size: var(--sc-t-xs);
+  color: var(--sc-ink-soft);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------- flow -- */
+.cp-flow {
+  position: relative;
+}
+.cp-split--flow {
+  padding-block: clamp(5rem, 11vw, 9rem);
+}
+.cp-how .cp-split--flow {
+  padding-top: clamp(3rem, 6vw, 5rem);
+}
+.cp-h2 {
+  font-size: var(--sc-t-2xl);
+  font-weight: 700;
+  line-height: 1.02;
+  max-width: 14ch;
+}
+.cp-stack > * + * {
+  margin-top: var(--sc-5);
+}
+.cp-steps {
+  margin: var(--sc-5) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  max-width: 44ch;
+}
+.cp-steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 3rem;
+  color: var(--sc-ink-soft);
+  text-wrap: pretty;
+}
+.cp-steps li + li {
+  margin-top: var(--sc-5);
+}
+.cp-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.05rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--sc-accent);
+  color: var(--sc-accent-ink);
+  font-family: var(--sc-font-display);
+  font-weight: 700;
+  font-size: var(--sc-t-sm);
+}
+.cp-steps strong,
+.cp-pairs dt {
+  color: var(--sc-ink);
+  font-weight: 650;
+}
+.cp-facts {
+  margin: var(--sc-5) 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 40ch;
+}
+.cp-facts li {
+  position: relative;
+  padding-left: 1.75rem;
+  color: var(--sc-ink-soft);
+}
+.cp-facts li + li {
+  margin-top: var(--sc-4);
+}
+.cp-facts li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.75rem;
+  height: 0.38rem;
+  border-left: 2px solid var(--sc-accent);
+  border-bottom: 2px solid var(--sc-accent);
+  rotate: -45deg;
+  translate: 0 -50%;
+}
+.cp-how .cp-col--out .cp-stack {
+  margin-left: auto;
+  max-width: 40ch;
+}
+.cp-pairs {
+  margin: 0;
+  display: grid;
+  gap: var(--sc-7);
+}
+.cp-tools .cp-col--in .cp-pairs {
+  max-width: 36ch;
+  margin-left: auto;
+}
+.cp-tools .cp-col--out .cp-pairs {
+  max-width: 36ch;
+  padding-top: var(--sc-9);
+}
+.cp-pairs dt {
+  font-family: var(--sc-font-display);
+  font-size: var(--sc-t-xl);
+  line-height: 1.1;
+  letter-spacing: var(--sc-track-snug);
+}
+.cp-pairs dd {
+  margin: var(--sc-3) 0 0;
+  color: var(--sc-ink-soft);
+  text-wrap: pretty;
+}
+
+/* ------------------------------------------------------------------ close -- */
+.cp-close__stage {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+}
+.cp-close__copy {
+  align-self: center;
+  padding: clamp(5rem, 12vh, 8rem) var(--sc-gutter) 0;
+  max-width: 54rem;
+}
+.cp-close__title {
+  font-size: clamp(2.6rem, 1.5rem + 4vw, 5.2rem);
+  font-weight: 700;
+  line-height: 0.98;
+}
+.cp-close__sub {
+  margin: var(--sc-5) 0 var(--sc-6);
+  font-size: var(--sc-t-lg);
+  color: var(--sc-ink-soft);
+}
+.cp-barrier {
+  position: relative;
+  height: clamp(5rem, 14vh, 8rem);
+  margin: 0 3rem 0 var(--sc-gutter);
+}
+.cp-barrier__rope {
+  position: absolute;
+  inset: 0.5rem 0 auto 0;
+  width: 100%;
+  height: 60%;
+  overflow: visible;
+}
+.cp-barrier__rope path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--cp-rope-draw, 0));
+}
+.cp-barrier__post--left {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 6px;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--cp-silver);
+  opacity: var(--cp-rope-draw, 0);
+}
+.cp-barrier__post--left::before {
+  content: '';
+  position: absolute;
+  top: -0.5rem;
+  left: -5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cp-silver);
+}
+/* Left outside, peeking back in over the rope. */
+.cp-barrier__ghost {
+  position: absolute;
+  right: -1.5rem;
+  bottom: 30%;
+  width: clamp(4.5rem, 9vw, 7rem);
+  height: auto;
+  opacity: var(--cp-rope-draw, 0);
+  transform: translate3d(calc((1 - var(--cp-rope-draw, 0)) * 3rem), 0, 0);
+  z-index: -1;
+}
+.cp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1.25rem 4.5rem 1.5rem var(--sc-gutter);
+  font-size: var(--sc-t-xs);
+  color: var(--sc-ink-soft);
+}
+.cp-foot p {
+  margin: 0;
+  max-width: 64ch;
+}
+
+/* ================================================================= phones ==
+   Composed separately: the columns stack, the rope turns horizontal, and
+   there is no fixed post. Inside sits above the rope, outside below it. */
+@media (max-width: 860px) {
+  .cp-ground,
+  .cp-post {
+    display: none;
+  }
+  .cp-split {
+    grid-template-columns: 1fr;
+  }
+  .cp-col--in,
+  .cp-col--out {
+    padding-inline: var(--sc-gutter);
+  }
+  .cp-col--out {
+    background: var(--cp-out);
+  }
+  /* A rope swag along the top edge of every outside block. */
+  .cp-col--out::before {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    top: -0.6rem;
+    height: 1.6rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M4 6 Q200 34 396 6' stroke='%2334d17a' stroke-width='5' fill='none' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
+    z-index: 3;
+  }
+
+  .cp-brand {
+    top: 1.25rem;
+  }
+  .cp-hero .cp-split {
+    grid-template-rows: auto 1fr;
+  }
+  .cp-hero .cp-col--in {
+    padding-top: 4.75rem;
+    padding-bottom: 2.25rem;
+  }
+  .cp-hero__title {
+    font-size: clamp(2.4rem, 1.4rem + 5vw, 3.2rem);
+  }
+  .cp-hero__sub {
+    margin: var(--sc-4) 0 var(--sc-5);
+    font-size: var(--sc-t-base);
+  }
+  .cp-hero .cp-col--out {
+    padding-top: 1.75rem;
+    padding-bottom: 0.5rem;
+  }
+  .cp-hero__out {
+    font-size: var(--sc-t-lg);
+    justify-self: start;
+    text-align: left;
+  }
+  .cp-scene {
+    width: min(100%, 22rem);
+  }
+
+  .cp-sort .cp-split {
+    grid-template-rows: 1fr 1fr;
+  }
+  .cp-sort .cp-col {
+    padding-top: 2.75rem;
+  }
+  .cp-sort .cp-col--in {
+    padding-top: 3.5rem;
+  }
+  .cp-sort .cp-col--out::before {
+    display: none;
+  }
+  .cp-sort__rope {
+    display: block;
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    top: calc(50% - 0.6rem);
+    width: calc(100% - 1.5rem);
+    height: 1.6rem;
+    z-index: 3;
+  }
+  .cp-line {
+    font-size: var(--sc-t-lg);
+    max-width: 26ch;
+  }
+  .cp-sort .cp-col--out .cp-line {
+    inset: 0 auto auto 0;
+    text-align: left;
+  }
+  .cp-lines {
+    min-height: 4.75rem;
+  }
+  .cp-slots {
+    margin-top: var(--sc-3);
+    height: 10rem;
+  }
+  .cp-tag {
+    height: 2.1rem;
+    font-size: 0.8rem;
+    padding-right: 0.75rem;
+  }
+  .cp-tag__face {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .cp-sample {
+    bottom: 0.75rem;
+    background: var(--cp-out);
+  }
+
+  .cp-split--flow {
+    padding-block: 0;
+  }
+  .cp-split--flow .cp-col {
+    padding-block: 4rem;
+  }
+  .cp-how .cp-col--out .cp-stack,
+  .cp-tools .cp-col--in .cp-pairs {
+    margin-left: 0;
+  }
+  .cp-tools .cp-col--out .cp-pairs {
+    padding-top: 0;
+  }
+
+  .cp-close__copy {
+    padding-top: 4rem;
+  }
+  .cp-barrier {
+    margin: 0 1.25rem;
+  }
+  .cp-foot {
+    padding: 1rem var(--sc-gutter) 1.25rem;
+  }
+}
+
+/* Reduced motion: fewer and gentler, not zero. Opacity carries the meaning;
+   positions stay put. */
+@media (prefers-reduced-motion: reduce) {
+  .cp-ground,
+  .cp-post {
+    transform: none;
+    opacity: calc(1 - var(--cp-collapse, 0));
+  }
+  .cp-barrier__ghost {
+    transform: none;
+  }
+  .cp-plane__art {
+    transform: none;
+  }
+}

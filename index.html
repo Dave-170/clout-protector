@@ -2,11 +2,380 @@
 <html lang="en" style="background: #0c0f0d; color-scheme: dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0f0d" />
+    <meta name="color-scheme" content="dark" />
+    <title>Clout Protector · See who doesn't follow you back</title>
+    <meta
+      name="description"
+      content="Drop in your Instagram export and see everyone you follow who doesn't follow you back. Free, open source, and it runs entirely in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Clout Protector" />
+    <meta
+      property="og:description"
+      content="See everyone you follow who doesn't follow you back. Your export never leaves your browser."
+    />
+    <meta property="og:image" content="/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Clout Protector</title>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
-  <body>
-    <p><a href="./app/">Open the app</a></p>
+  <body class="cp">
+    <!-- Shared drawings: the ghost, its moods, and the stanchion post. -->
+    <svg width="0" height="0" class="cp-defs" aria-hidden="true" focusable="false">
+      <symbol id="cp-ghost" viewBox="0 0 140 140">
+        <path
+          d="M48 102 L48 48 Q48 22 70 22 Q92 22 92 48 L92 102 Q86 96 81 102 Q75 108 70 102 Q65 96 59 102 Q53 108 48 102 Z"
+          fill="#e8ece9"
+        />
+        <ellipse cx="62" cy="48" rx="4" ry="6" fill="#0b0d0c" />
+        <ellipse cx="78" cy="48" rx="4" ry="6" fill="#0b0d0c" />
+      </symbol>
+      <symbol id="cp-mouth-sad" viewBox="0 0 140 140">
+        <ellipse cx="70" cy="64" rx="3" ry="4" fill="#0b0d0c" />
+      </symbol>
+      <symbol id="cp-mouth-shocked" viewBox="0 0 140 140">
+        <ellipse cx="70" cy="66" rx="5" ry="7" fill="#0b0d0c" />
+      </symbol>
+      <symbol id="cp-mark" viewBox="0 0 140 140">
+        <rect width="140" height="140" rx="28" fill="#141816" />
+        <use href="#cp-ghost" />
+        <use href="#cp-mouth-sad" />
+        <g fill="#c9d1cb">
+          <rect x="19" y="64" width="6" height="62" />
+          <circle cx="22" cy="60" r="6" />
+          <ellipse cx="22" cy="126" rx="12" ry="3.5" />
+          <rect x="115" y="64" width="6" height="62" />
+          <circle cx="118" cy="60" r="6" />
+          <ellipse cx="118" cy="126" rx="12" ry="3.5" />
+        </g>
+        <path
+          d="M25 68 Q70 112 115 68"
+          stroke="#34d17a"
+          stroke-width="7"
+          fill="none"
+          stroke-linecap="round"
+        />
+      </symbol>
+    </svg>
+
+    <div class="sc-grain" aria-hidden="true"></div>
+
+    <!-- The divider is the only chrome: a velvet-rope post between the two sides. -->
+    <div class="cp-ground" aria-hidden="true"></div>
+    <div class="cp-post" aria-hidden="true">
+      <span class="cp-post__label cp-post__label--in">Inside</span>
+      <span class="cp-post__label cp-post__label--out">Outside</span>
+      <span class="cp-post__knob"></span>
+      <span class="cp-post__pole"><span class="cp-post__fill"></span></span>
+      <span class="cp-post__base"></span>
+    </div>
+
+    <main id="top">
+      <!-- 1 · CURIOSITY: the split at 50/50, both headlines on the first screen. -->
+      <section class="cp-hero" data-sc-act="pin" data-sc-span="1.4" aria-labelledby="hero-title">
+        <div data-sc-stage class="cp-split">
+          <div class="cp-col cp-col--in">
+            <a class="cp-brand" href="./" aria-label="Clout Protector">
+              <svg class="cp-brand__mark" viewBox="0 0 140 140" aria-hidden="true">
+                <use href="#cp-mark" />
+              </svg>
+              <span>Clout Protector</span>
+            </a>
+            <div class="cp-hero__copy">
+              <h1
+                id="hero-title"
+                class="sc-display cp-hero__title"
+                data-sc-cue="0 1 0 0.14"
+                data-sc-kinetic="lines"
+              >
+                Who's ghosting your follow?
+              </h1>
+              <p class="cp-hero__sub" data-sc-cue="0 1 0 0.14">
+                Drop in your Instagram export and see everyone you follow who doesn't follow you back.
+              </p>
+              <div data-sc-cue="0 1 0 0.14">
+                <a class="cp-cta" href="./app/">Open the app</a>
+              </div>
+            </div>
+          </div>
+          <div class="cp-col cp-col--out">
+            <p class="cp-hero__out" data-sc-cue="0 1 0 0.14">
+              Outside the rope: the people who never followed back.
+            </p>
+            <div class="cp-scene" aria-hidden="true">
+              <div class="cp-plane cp-plane--far" data-sc-parallax="-0.4">
+                <svg class="cp-plane__art" data-depth="0.25" viewBox="0 0 200 160">
+                  <g opacity="0.16">
+                    <use href="#cp-ghost" x="6" y="30" width="36" height="36" />
+                    <use href="#cp-ghost" x="38" y="22" width="30" height="30" />
+                    <use href="#cp-ghost" x="132" y="24" width="30" height="30" />
+                    <use href="#cp-ghost" x="158" y="32" width="36" height="36" />
+                  </g>
+                </svg>
+              </div>
+              <div class="cp-plane cp-plane--mid">
+                <svg class="cp-plane__art" data-depth="0.5" viewBox="0 0 200 160">
+                  <ellipse cx="100" cy="146" rx="92" ry="9" fill="#050706" opacity="0.5" />
+                  <g fill="#c9d1cb">
+                    <rect x="31" y="72" width="6" height="72" />
+                    <circle cx="34" cy="68" r="6.5" />
+                    <ellipse cx="34" cy="144" rx="13" ry="4" />
+                    <rect x="163" y="72" width="6" height="72" />
+                    <circle cx="166" cy="68" r="6.5" />
+                    <ellipse cx="166" cy="144" rx="13" ry="4" />
+                  </g>
+                </svg>
+              </div>
+              <div class="cp-plane cp-plane--ghost" data-sc-parallax="0.7">
+                <svg class="cp-plane__art" data-depth="0.8" viewBox="0 0 200 160">
+                  <g transform="translate(12.5 -9) scale(1.25)">
+                    <use href="#cp-ghost" />
+                    <use href="#cp-mouth-sad" />
+                  </g>
+                </svg>
+              </div>
+              <div class="cp-plane cp-plane--rope" data-sc-parallax="-0.5">
+                <svg class="cp-plane__art" data-depth="1.2" viewBox="0 0 200 160">
+                  <path
+                    d="M37 76 Q100 134 163 76"
+                    stroke="#1f8a4c"
+                    stroke-width="9"
+                    fill="none"
+                    stroke-linecap="round"
+                    transform="translate(0 2.5)"
+                  />
+                  <path
+                    d="M37 76 Q100 134 163 76"
+                    stroke="#34d17a"
+                    stroke-width="9"
+                    fill="none"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · SUSPENSE then DELIGHT (the peak): the page runs the follow-back check on a sample. -->
+      <section class="cp-sort" data-sc-act="pin" data-sc-span="3.4" aria-labelledby="sort-title">
+        <div
+          data-sc-stage
+          class="cp-split cp-sort__stage"
+          data-cp-sort
+          data-followers="pasta.wizard gym_cat mossy.otter retro_bagel lunar.pickle tiny_teacup crispy_falcon velvet.llama"
+        >
+          <h2 id="sort-title" class="cp-visually-hidden">The rope sorts your following list</h2>
+          <div class="cp-col cp-col--in">
+            <div class="cp-lines">
+              <p class="cp-line" data-sc-cue="0 0.34 0 0.06">Your following list looks like one crowd.</p>
+              <p class="cp-line" data-sc-cue="0.3 0.66 0.06 0.06">
+                Clout Protector checks every name against who follows you.
+              </p>
+              <p class="cp-line" data-sc-cue="0.62 1 0.06 0.1">
+                Most of them follow you back. They stay inside.
+              </p>
+            </div>
+            <div class="cp-slots" data-side="in"></div>
+          </div>
+          <div class="cp-col cp-col--out">
+            <div class="cp-lines">
+              <p class="cp-line" data-sc-cue="0 0.34 0 0.06">
+                But some of them have never followed you back.
+              </p>
+              <p class="cp-line" data-sc-cue="0.3 0.66 0.06 0.06">
+                Anyone who doesn't follow back ends up out here.
+              </p>
+              <p class="cp-line" data-sc-cue="0.62 1 0.06 0.1">
+                Now you can see them. Unfollow, or keep them on purpose.
+              </p>
+            </div>
+            <div class="cp-slots" data-side="out"></div>
+          </div>
+          <svg class="cp-sort__rope" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              d="M6 8 Q200 44 394 8"
+              stroke="#34d17a"
+              stroke-width="6"
+              fill="none"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+          <ul class="cp-pile" aria-label="Sample following list">
+            <li class="cp-tag" data-user="pasta.wizard">
+              <span class="cp-tag__face" style="--h: 32"></span><span class="cp-tag__name">pasta.wizard</span>
+            </li>
+            <li class="cp-tag" data-user="sleepy_waffle">
+              <span class="cp-tag__face" style="--h: 210"></span
+              ><span class="cp-tag__name">sleepy_waffle</span>
+            </li>
+            <li class="cp-tag" data-user="gym_cat">
+              <span class="cp-tag__face" style="--h: 150"></span><span class="cp-tag__name">gym_cat</span>
+            </li>
+            <li class="cp-tag" data-user="mossy.otter">
+              <span class="cp-tag__face" style="--h: 95"></span><span class="cp-tag__name">mossy.otter</span>
+            </li>
+            <li class="cp-tag" data-user="neon_goblin.club">
+              <span class="cp-tag__face" style="--h: 300"></span
+              ><span class="cp-tag__name">neon_goblin.club</span>
+            </li>
+            <li class="cp-tag" data-user="retro_bagel">
+              <span class="cp-tag__face" style="--h: 18"></span><span class="cp-tag__name">retro_bagel</span>
+            </li>
+            <li class="cp-tag" data-user="lunar.pickle">
+              <span class="cp-tag__face" style="--h: 260"></span
+              ><span class="cp-tag__name">lunar.pickle</span>
+            </li>
+            <li class="cp-tag" data-user="turbo_walrus">
+              <span class="cp-tag__face" style="--h: 190"></span
+              ><span class="cp-tag__name">turbo_walrus</span>
+            </li>
+            <li class="cp-tag" data-user="tiny_teacup">
+              <span class="cp-tag__face" style="--h: 340"></span><span class="cp-tag__name">tiny_teacup</span>
+            </li>
+            <li class="cp-tag" data-user="crispy_falcon">
+              <span class="cp-tag__face" style="--h: 55"></span
+              ><span class="cp-tag__name">crispy_falcon</span>
+            </li>
+            <li class="cp-tag" data-user="dusty.yeti_irl">
+              <span class="cp-tag__face" style="--h: 120"></span
+              ><span class="cp-tag__name">dusty.yeti_irl</span>
+            </li>
+            <li class="cp-tag" data-user="velvet.llama">
+              <span class="cp-tag__face" style="--h: 230"></span
+              ><span class="cp-tag__name">velvet.llama</span>
+            </li>
+          </ul>
+          <p class="cp-sample">Sample account. Every name here is made up.</p>
+        </div>
+      </section>
+
+      <!-- 3 · TRUST: how it works inside, what happens to your data outside. -->
+      <section class="cp-flow cp-how" data-sc-act="flow" aria-label="How it works">
+        <div class="cp-split cp-split--flow">
+          <div class="cp-col cp-col--in" data-sc-reveal="up" data-sc-reveal-at="0.06 0.34">
+            <div class="cp-stack" data-sc-in data-sc-stagger="60">
+              <h2 class="sc-display cp-h2">Three steps. No password.</h2>
+              <ol class="cp-steps">
+                <li>
+                  <strong>Request your export.</strong> In Instagram, open Accounts Center, then Your
+                  information and permissions, then Export your information. Pick Followers and following, All
+                  time, JSON.
+                </li>
+                <li>
+                  <strong>Drop the zip in.</strong> Instagram emails you when it's ready. Drop the zip onto
+                  Clout Protector as it arrived.
+                </li>
+                <li>
+                  <strong>Decide who stays.</strong> Open each profile, unfollow in Instagram yourself, and
+                  tick them off.
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="cp-col cp-col--out" data-sc-reveal="up" data-sc-reveal-at="0.14 0.42">
+            <div class="cp-stack" data-sc-in data-sc-stagger="60">
+              <h2 class="sc-display cp-h2">Nothing leaves your device.</h2>
+              <ul class="cp-facts">
+                <li>Your export is read inside your browser tab. It is never uploaded anywhere.</li>
+                <li>No login, no password, no analytics, no trackers.</li>
+                <li>Your keep list and ticks are saved on your device, and you can wipe them any time.</li>
+                <li>It never follows or unfollows anyone for you. That stays your call.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · OWNERSHIP: four tools, set as two pairs across the rope. -->
+      <section class="cp-flow cp-tools" data-sc-act="flow" aria-label="What you get">
+        <div class="cp-split cp-split--flow">
+          <div class="cp-col cp-col--in">
+            <dl class="cp-pairs" data-sc-in data-sc-stagger="70">
+              <div>
+                <dt>Keep list</dt>
+                <dd>
+                  Star the celebrities and brands you never expected a follow-back from. They move inside, off
+                  your list.
+                </dd>
+              </div>
+              <div>
+                <dt>Fans</dt>
+                <dd>
+                  The people who follow you that you don't follow back, in case you owe someone a follow.
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <div class="cp-col cp-col--out">
+            <dl class="cp-pairs" data-sc-in data-sc-stagger="70">
+              <div>
+                <dt>Review one by one</dt>
+                <dd>
+                  One person at a time: open their profile, unfollow, come back, tap Done. Easy on a phone.
+                </dd>
+              </div>
+              <div>
+                <dt>Changes</dt>
+                <dd>Load a newer export later and see who unfollowed you since last time, and who's new.</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · RESOLVE: the post travels to the edge and the rope closes across the page. -->
+      <section class="cp-close" data-sc-act="pin" data-sc-span="1.3" aria-labelledby="close-title">
+        <div data-sc-stage class="cp-close__stage" data-cp-close>
+          <div class="cp-close__copy">
+            <h2
+              id="close-title"
+              class="sc-display cp-close__title"
+              data-sc-cue="0 1 0 0"
+              data-sc-kinetic="lines"
+            >
+              Keep your clout behind the rope.
+            </h2>
+            <p class="cp-close__sub" data-sc-cue="0 1 0 0">
+              Free, open source, and it runs entirely in your browser.
+            </p>
+            <div data-sc-cue="0 1 0 0">
+              <a class="cp-cta" href="./app/">Open the app</a>
+            </div>
+          </div>
+          <div class="cp-barrier" aria-hidden="true">
+            <svg class="cp-barrier__rope" viewBox="0 0 1000 60" preserveAspectRatio="none">
+              <path
+                d="M10 10 Q500 70 990 10"
+                pathLength="1"
+                stroke="#34d17a"
+                stroke-width="8"
+                fill="none"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <span class="cp-barrier__post cp-barrier__post--left"></span>
+            <svg class="cp-barrier__ghost" viewBox="0 0 140 140">
+              <use href="#cp-ghost" />
+              <use href="#cp-mouth-shocked" />
+            </svg>
+          </div>
+          <footer class="cp-foot">
+            <p>
+              Clout Protector is an independent open-source project. It is not affiliated with, endorsed by or
+              connected to Instagram or Meta.
+            </p>
+            <p><a href="https://github.com/Dave-170/clout-protector">Source on GitHub</a> · MIT licence</p>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/landing/main.ts"></script>
   </body>
 </html>
