@@ -20,7 +20,7 @@ Request your data export from Instagram, drop the zip into Clout Protector, and 
 - **Review one by one**: open a profile, unfollow in Instagram, come back, tap **Done**. Keyboard shortcuts on desktop.
 - **A keep list** for celebrities and brands you're happy to follow anyway.
 - **Fans**: people who follow you that you don't follow back.
-- **Changes**: who unfollowed you and who followed you since your last export.
+- **Changes**: who unfollowed you and who followed you since your previous export. Have an old export lying around? Add it and Clout Protector slots it into your history by the date Instagram made it.
 - **Stats**: followers, following, mutuals, don't follow back, fans.
 
 No export yet? Try it with **demo data** on the app's first screen.
@@ -33,7 +33,8 @@ No export yet? Try it with **demo data** on the app's first screen.
 
 - The export is read inside your browser tab. Nothing is uploaded.
 - No login, no password, no analytics and no trackers. Fonts and icons are bundled.
-- Your keep list, ticks and past exports are saved in this browser only. **Settings → Delete all my data** wipes them, and **Export my data** moves them to another device.
+- Your latest lists, keep list, ticks and up to 50 past exports are saved in this browser only, so they're still there next time. **Settings → Delete all my data** wipes them, and **Export my data** moves them to another device.
+- Profile links tell Instagram nothing about where you came from, and demo accounts never link to Instagram, since a made-up name could belong to a real stranger.
 - Clout Protector never follows or unfollows anyone. You do that yourself in Instagram, so there's no risk to your account from automation.
 
 Clout Protector is an independent open-source project. It is not affiliated with, endorsed by or connected to Instagram or Meta.
@@ -59,7 +60,7 @@ tests/e2e/     Playwright tests
 scripts/       Icon and screenshot generators
 ```
 
-The core logic has no UI code in it, so it's easy to test and to reuse. It was written test-first at four seams: `readExport` (zip, JSON or HTML in; followers and following out), `analyze` (lists, sort order and stats), `compareSnapshots` (who unfollowed you), and `importState` (validating a data file).
+The core logic has no UI code in it, so it's easy to test and to reuse. It was written test-first at four seams: `readExport` (zip, JSON or HTML in; followers, following and the export's date out), `analyze` (lists, sort order and stats), `compareSnapshots` and `compareWithPrevious` (who unfollowed you), and the saved-data functions `recordExport` and `importState` (keeping the export history in date order, and validating a data file).
 
 `readExport` handles both the current and older Instagram export layouts: usernames in `title` or in `value`, profile links with or without `/_u/`, followers split across `followers_1.json`, `followers_2.json` and so on, and HTML exports.
 
