@@ -1,0 +1,292 @@
+import { Check, ExternalLink, Layers, Search, Star, StarOff, X } from 'lucide-react'
+import { useDeferredValue, useMemo, useState } from 'react'
+import { analyze, profileUrl, type Account, type SortOrder } from '@/core'
+import { Button } from '@/app/components/ui/button'
+import { Input } from '@/app/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/app/components/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/app/components/ui/tabs'
+import { formatMonthYear, plural } from '@/app/lib/format'
+import { cn } from '@/app/lib/utils'
+import type { CloutStore, Session } from '@/app/useCloutStore'
+import { AccountList } from './AccountList'
+import { ChangesView } from './ChangesView'
+import { EmptyState } from './EmptyState'
+import { ReviewMode } from './ReviewMode'
+import { StatsBar } from './StatsBar'
+
+type Tab = 'leaks' | 'fans' | 'kept' | 'changes'
+type Filter = 'all' | 'todo' | 'done'
+
+function IconAction({
+  label,
+  onClick,
+  pressed,
+  children,
+  className,
+}: {
+  label: string
+  onClick: () => void
+  pressed?: boolean
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <Button
+      variant={pressed ? 'default' : 'ghost'}
+      size="icon-lg"
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={className}
+    >
+      {children}
+    </Button>
+  )
+}
+
+function OpenProfile({ username }: { username: string }) {
+  return (
+    <Button variant="outline" size="lg" asChild className="px-3">
+      <a href={profileUrl(username)} target="_blank" rel="noopener noreferrer" aria-label={`Open @${username}'s profile`}>
+        <ExternalLink aria-hidden />
+        <span className="hidden sm:inline">Open profile</span>
+      </a>
+    </Button>
+  )
+}
+
+const since = (prefix: string) => (a: Account) =>
+  a.followedAt ? `${prefix} ${formatMonthYear(a.followedAt)}` : 'Date unknown'
+
+function leakHeading(count: number) {
+  if (count === 0) return 'Zero clout leaks'
+  if (count === 1) return '1 clout leak detected'
+  return `${count.toLocaleString('en')} clout leaks detected`
+}
+
+export function Dashboard({ session, store }: { session: Session; store: CloutStore }) {
+  const [tab, setTab] = useState<Tab>('leaks')
+  const [sort, setSort] = useState<SortOrder>('oldest')
+  const [filter, setFilter] = useState<Filter>('all')
+  const [query, setQuery] = useState('')
+  /** Fixed when review starts, so ticking people off doesn't reshuffle the queue mid-review. */
+  const [reviewQueue, setReviewQueue] = useState<Account[]>()
+  const [paceDismissed, setPaceDismissed] = useState(() => localStorage.getItem('pace-note') === 'dismissed')
+  const deferredQuery = useDeferredValue(query.trim().toLowerCase().replace(/^@/, ''))
+
+  const analysis = useMemo(() => analyze(session.data, store.userState, sort), [session.data, store.userState, sort])
+  const done = useMemo(() => new Set(store.userState.done), [store.userState.done])
+  const match = (list: Account[]) => (deferredQuery ? list.filter((a) => a.username.includes(deferredQuery)) : list)
+
+  const leaks = match(
+    analysis.notFollowingBack.filter((a) =>
+      filter === 'all' ? true : filter === 'done' ? done.has(a.username) : !done.has(a.username),
+    ),
+  )
+  const todo = analysis.notFollowingBack.filter((a) => !done.has(a.username))
+  const doneCount = analysis.notFollowingBack.length - todo.length
+
+  const tabs: { value: Tab; label: string; count?: number }[] = [
+    { value: 'leaks', label: "Don't follow back", count: analysis.stats.notFollowingBack },
+    { value: 'fans', label: 'Fans', count: analysis.stats.fans },
+    { value: 'kept', label: 'Kept', count: analysis.stats.kept },
+    { value: 'changes', label: 'Changes' },
+  ]
+
+  const toolbar = (
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="relative flex-1">
+        <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden />
+        <Input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search usernames"
+          aria-label="Search usernames"
+          className="h-10 pl-9"
+        />
+      </div>
+      <div className="flex gap-2">
+        <Select value={sort} onValueChange={(v) => setSort(v as SortOrder)}>
+          <SelectTrigger className="h-10 flex-1 sm:w-44" aria-label="Sort order">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="oldest">Followed longest</SelectItem>
+            <SelectItem value="newest">Newest first</SelectItem>
+            <SelectItem value="az">A–Z</SelectItem>
+          </SelectContent>
+        </Select>
+        {tab === 'leaks' && (
+          <Select value={filter} onValueChange={(v) => setFilter(v as Filter)}>
+            <SelectTrigger className="h-10 flex-1 sm:w-36" aria-label="Show">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Show all</SelectItem>
+              <SelectItem value="todo">To do</SelectItem>
+              <SelectItem value="done">Done</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <div className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl" data-testid="leak-heading">
+              {leakHeading(analysis.stats.notFollowingBack)}
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              {analysis.stats.notFollowingBack
+                ? `${plural(todo.length, 'account')} to deal with, ${doneCount.toLocaleString('en')} done.`
+                : 'Everyone you follow follows you back, or is on your keep list.'}
+            </p>
+          </div>
+          {todo.length > 0 && (
+            <Button size="lg" onClick={() => setReviewQueue(todo)}>
+              <Layers aria-hidden /> Review one by one
+            </Button>
+          )}
+        </div>
+        <StatsBar stats={analysis.stats} />
+      </div>
+
+      {!paceDismissed && analysis.stats.notFollowingBack > 0 && (
+        <div role="note" className="bg-card flex items-start gap-3 rounded-xl border p-4 text-sm">
+          <p className="flex-1">
+            <strong>Take it slow.</strong> Instagram may briefly block accounts that unfollow lots of people quickly. If
+            your list is long, spread it over a few days.
+          </p>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Dismiss"
+            onClick={() => {
+              localStorage.setItem('pace-note', 'dismissed')
+              setPaceDismissed(true)
+            }}
+          >
+            <X aria-hidden />
+          </Button>
+        </div>
+      )}
+
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
+        <TabsList className="grid h-auto w-full grid-cols-2 sm:inline-flex sm:w-auto">
+          {tabs.map((t) => (
+            <TabsTrigger key={t.value} value={t.value} className="px-3 py-1.5">
+              {t.label}
+              {t.count !== undefined && (
+                <span className="bg-background/60 rounded-full px-1.5 text-xs tabular-nums">{t.count}</span>
+              )}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        <TabsContent value="leaks" className="mt-4 space-y-3">
+          {toolbar}
+          {analysis.stats.notFollowingBack === 0 ? (
+            <EmptyState mood="happy" title="Velvet rope, zero ghosts">
+              Everyone you follow follows you back. Your clout is fully protected.
+            </EmptyState>
+          ) : leaks.length === 0 ? (
+            <EmptyState mood="shocked" title="No matches">
+              Nobody here matches that search or filter.
+            </EmptyState>
+          ) : (
+            <AccountList
+              key={`leaks-${sort}-${filter}-${deferredQuery}`}
+              label="Accounts that don't follow you back"
+              accounts={leaks}
+              detail={(a) => (done.has(a.username) ? 'Done' : `${since('Following since')(a)}`)}
+              dimmed={(a) => done.has(a.username)}
+              actions={(a) => (
+                <>
+                  <OpenProfile username={a.username} />
+                  <IconAction
+                    label={done.has(a.username) ? `Mark @${a.username} as not done` : `Mark @${a.username} as done`}
+                    pressed={done.has(a.username)}
+                    onClick={() => store.toggleDone(a.username)}
+                  >
+                    <Check aria-hidden />
+                  </IconAction>
+                  <IconAction label={`Keep @${a.username}`} onClick={() => store.toggleKeep(a.username)}>
+                    <Star aria-hidden />
+                  </IconAction>
+                </>
+              )}
+            />
+          )}
+        </TabsContent>
+
+        <TabsContent value="fans" className="mt-4 space-y-3">
+          {toolbar}
+          {analysis.stats.fans === 0 ? (
+            <EmptyState mood="sad" title="No fans yet">
+              Everyone who follows you, you follow back. Very generous.
+            </EmptyState>
+          ) : (
+            <>
+              <p className="text-muted-foreground text-sm">They follow you, but you don't follow them.</p>
+              <AccountList
+                key={`fans-${sort}-${deferredQuery}`}
+                label="Fans: accounts that follow you that you don't follow back"
+                accounts={match(analysis.fans)}
+                detail={since('Follows you since')}
+                actions={(a) => <OpenProfile username={a.username} />}
+              />
+            </>
+          )}
+        </TabsContent>
+
+        <TabsContent value="kept" className="mt-4 space-y-3">
+          {toolbar}
+          {analysis.stats.kept === 0 ? (
+            <EmptyState mood="sad" title="Nobody on the keep list">
+              Tap the star on anyone you're happy to follow without a follow-back, like celebrities or brands. They'll
+              move here and out of your main list.
+            </EmptyState>
+          ) : (
+            <AccountList
+              key={`kept-${sort}-${deferredQuery}`}
+              label="Kept accounts"
+              accounts={match(analysis.kept)}
+              detail={since('Following since')}
+              actions={(a) => (
+                <>
+                  <OpenProfile username={a.username} />
+                  <IconAction
+                    label={`Stop keeping @${a.username}`}
+                    onClick={() => store.toggleKeep(a.username)}
+                    className={cn('text-muted-foreground')}
+                  >
+                    <StarOff aria-hidden />
+                  </IconAction>
+                </>
+              )}
+            />
+          )}
+        </TabsContent>
+
+        <TabsContent value="changes" className="mt-4">
+          <ChangesView changes={store.changes} onOlderExport={store.compareWithOlder} />
+        </TabsContent>
+      </Tabs>
+
+      <ReviewMode
+        key={reviewQueue ? 'open' : 'closed'}
+        open={!!reviewQueue}
+        onOpenChange={(open) => !open && setReviewQueue(undefined)}
+        queue={reviewQueue ?? []}
+        onDone={store.toggleDone}
+        onKeep={store.toggleKeep}
+      />
+    </div>
+  )
+}

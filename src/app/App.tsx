@@ -1,0 +1,112 @@
+import { Code, FolderUp, Settings } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
+import { Button } from '@/app/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/app/components/ui/dialog'
+import { Dashboard } from './components/Dashboard'
+import { ExportDrop } from './components/ExportDrop'
+import { ExportGuide } from './components/ExportGuide'
+import { Mascot, Wordmark } from './components/Logo'
+import { NotAffiliated } from './components/PrivacyNote'
+import { SettingsDialog } from './components/SettingsDialog'
+import { Welcome } from './components/Welcome'
+import { useCloutStore } from './useCloutStore'
+
+export const REPO_URL = 'https://github.com/Dave-170/clout-protector'
+
+export function App() {
+  const store = useCloutStore()
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [loadOpen, setLoadOpen] = useState(false)
+  const { session, status } = store
+
+  // Each newly shown screen starts at the top, rather than wherever the last one was scrolled.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [status, session?.takenAt, session?.demo])
+
+  async function loadExport(files: File[]) {
+    await store.loadExport(files)
+    setLoadOpen(false)
+    toast.success('Export loaded.')
+  }
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="bg-background/85 sticky top-0 z-30 border-b backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6">
+          <a href={import.meta.env.BASE_URL} className="rounded-md" aria-label="Clout Protector home">
+            <Wordmark />
+          </a>
+          <div className="ml-auto flex items-center gap-1">
+            {status === 'ready' && (
+              <Button variant="ghost" onClick={() => setLoadOpen(true)}>
+                <FolderUp aria-hidden />
+                <span className="hidden sm:inline">Load new export</span>
+                <span className="sr-only sm:hidden">Load new export</span>
+              </Button>
+            )}
+            <Button variant="ghost" size="icon" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
+              <Settings aria-hidden />
+            </Button>
+          </div>
+        </div>
+        {session?.demo && (
+          <div className="bg-primary/15 border-primary/30 border-t">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm sm:px-6">
+              <span>
+                <strong>Demo mode.</strong> This is a made-up account. Nothing you do here is saved.
+              </span>
+              <Button variant="link" className="h-auto p-0" onClick={store.exitDemo}>
+                {store.hasRealData ? 'Back to my data' : 'Use my own export'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main className="flex-1">
+        {status === 'loading' && (
+          <div className="grid min-h-[60dvh] place-items-center" aria-busy="true">
+            <Mascot className="size-20 animate-pulse" />
+          </div>
+        )}
+        {status === 'welcome' && <Welcome onFiles={loadExport} onDemo={store.startDemo} />}
+        {status === 'ready' && session && <Dashboard key={session.takenAt} session={session} store={store} />}
+      </main>
+
+      <footer className="border-t">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <NotAffiliated />
+          <a
+            href={REPO_URL}
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs"
+          >
+            <Code className="size-4" aria-hidden /> Open source on GitHub
+          </a>
+        </div>
+      </footer>
+
+      <Dialog open={loadOpen} onOpenChange={setLoadOpen}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="font-display text-xl">Load a new export</DialogTitle>
+            <DialogDescription>
+              Clout Protector remembers your last export, so the Changes tab can show who unfollowed you since.
+            </DialogDescription>
+          </DialogHeader>
+          <ExportDrop compact onFiles={loadExport} />
+          <ExportGuide />
+        </DialogContent>
+      </Dialog>
+
+      <SettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        exportData={store.exportData}
+        importData={store.importData}
+        deleteAll={store.deleteAll}
+      />
+    </div>
+  )
+}
