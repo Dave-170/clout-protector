@@ -1,0 +1,41 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Testing and tooling output
+coverage
+test-results
+playwright-report
+blob-report
+lab
+
+# Local only: real Instagram exports and secrets
+private/*
+!private/README.md
+.env
+.env.*
+!.env.example
+
+# Claude Code local settings
+.claude/settings.local.json
