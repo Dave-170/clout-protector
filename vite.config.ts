@@ -6,14 +6,21 @@ import { defineConfig } from 'vitest/config'
 
 // GitHub Pages serves the site from /<repo>/. CI sets BASE_PATH; local dev uses /.
 const base = process.env.BASE_PATH ?? '/'
+// Link previews need full addresses. CI passes the Pages URL; this default is where the repository publishes.
+const siteUrl = process.env.SITE_URL ?? 'https://dave-170.github.io/clout-protector/'
 
 export default defineConfig({
   base,
   plugins: [
+    {
+      name: 'site-url',
+      transformIndexHtml: (html) => html.replaceAll('__SITE_URL__', siteUrl),
+    },
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // Ask before swapping in a new version, so nobody loses their place mid-review.
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Clout Protector',

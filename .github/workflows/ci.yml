@@ -9,9 +9,10 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces checks on a pull request, but never cuts off a run on main mid-deploy.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -51,10 +52,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - id: pages
+        uses: actions/configure-pages@v5
       - run: npm run build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
-      - uses: actions/configure-pages@v5
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
@@ -63,6 +66,10 @@ jobs:
     name: Deploy to GitHub Pages
     needs: build-pages
     runs-on: ubuntu-latest
+    # One deploy at a time, each allowed to finish.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
