@@ -21,7 +21,7 @@ export default defineConfig({
     VitePWA({
       // Ask before swapping in a new version, so nobody loses their place mid-review.
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Clout Protector',
         short_name: 'Clout Protector',

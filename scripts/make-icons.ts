@@ -1,13 +1,16 @@
-// Renders public/favicon.svg into the PNG icons the PWA manifest and iOS need.
+// Renders the PNG icons: the full logo (public/logo.svg) for home screens and the PWA manifest,
+// and a PNG copy of the bold tab icon (public/favicon.svg) for browsers without SVG tab icons.
 // Run with: npm run icons
 import { readFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 
-const svg = await readFile(new URL('../public/favicon.svg', import.meta.url), 'utf8')
+const logo = await readFile(new URL('../public/logo.svg', import.meta.url), 'utf8')
+const tab = await readFile(new URL('../public/favicon.svg', import.meta.url), 'utf8')
 const out = (name: string) => new URL(`../public/${name}`, import.meta.url).pathname.replace(/^\/(\w:)/, '$1')
 
 // Maskable icons get cropped to a circle or squircle, so the art sits inside the middle 80%.
 const icons = [
+  { name: 'favicon-32.png', size: 32, padding: 0, bleed: false, svg: tab },
   { name: 'icon-192.png', size: 192, padding: 0, bleed: false },
   { name: 'icon-512.png', size: 512, padding: 0, bleed: false },
   { name: 'icon-512-maskable.png', size: 512, padding: 0.12, bleed: true },
@@ -16,7 +19,7 @@ const icons = [
 
 const browser = await chromium.launch()
 const page = await browser.newPage()
-for (const { name, size, padding, bleed } of icons) {
+for (const { name, size, padding, bleed, svg = logo } of icons) {
   const inset = Math.round(size * padding)
   await page.setViewportSize({ width: size, height: size })
   await page.setContent(

@@ -14,14 +14,14 @@ Clout Protector reads an Instagram data export in the browser and lists who the 
 
 Node version is in `.nvmrc`. Install with `npm ci`.
 
-| Task             | Command                                                             |
-| ---------------- | ------------------------------------------------------------------- |
-| Dev server       | `npm run dev` (landing at `/`, app at `/app/`)                      |
-| All checks       | `npm run check` (type check, lint, format check, unit tests, build) |
-| Unit tests       | `npm test`                                                          |
-| End-to-end tests | `npm run test:e2e` (first time: `npx playwright install chromium`)  |
-| Format           | `npm run format`                                                    |
-| App icons        | `npm run icons` (re-renders PNGs from `public/favicon.svg`)         |
+| Task             | Command                                                                           |
+| ---------------- | --------------------------------------------------------------------------------- |
+| Dev server       | `npm run dev` (landing at `/`, app at `/app/`)                                    |
+| All checks       | `npm run check` (type check, lint, format check, unit tests, build)               |
+| Unit tests       | `npm test`                                                                        |
+| End-to-end tests | `npm run test:e2e` (first time: `npx playwright install chromium`)                |
+| Format           | `npm run format`                                                                  |
+| App icons        | `npm run icons` (re-renders PNGs from `public/logo.svg` and `public/favicon.svg`) |
 
 ## Layout
 

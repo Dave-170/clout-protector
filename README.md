@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/favicon.svg" width="96" height="96" alt="Clout Protector logo: a ghost behind a green velvet rope">
+  <img src="public/logo.svg" width="96" height="96" alt="Clout Protector logo: a ghost behind a green velvet rope">
 </p>
 
 <h1 align="center">Clout Protector</h1>
