@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { exportState, importState, recordExport, type SavedData } from './savedData'
+import { exportState, importState, recordExport, removeExport, type SavedData } from './savedData'
 import type { Snapshot } from './snapshots'
 
 const snap = (iso: string, followers: string[], following: string[]): Snapshot => ({
@@ -55,6 +55,16 @@ const saved: SavedData = {
   done: ['gym_cat'],
   snapshots: [{ takenAt: Date.parse('2026-03-01'), followers: ['a'], following: ['a', 'gym_cat'] }],
 }
+
+describe('removeExport', () => {
+  it('forgets one past export and keeps the rest, along with the keep list and ticks', () => {
+    const march = snap('2026-03-01', ['a'], ['a'])
+    const june = snap('2026-06-01', ['a', 'b'], ['a'])
+    const saved: SavedData = { keep: ['star'], done: ['a'], snapshots: [march, june] }
+
+    expect(removeExport(saved, june.takenAt)).toEqual({ keep: ['star'], done: ['a'], snapshots: [march] })
+  })
+})
 
 describe('importState', () => {
   it('reads back a file made by "Export my data"', () => {

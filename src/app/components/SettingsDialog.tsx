@@ -1,4 +1,4 @@
-import { Download, Trash2, Upload } from 'lucide-react'
+import { Download, History, Trash2, Upload, X } from 'lucide-react'
 import { useRef } from 'react'
 import { toast } from 'sonner'
 import {
@@ -20,7 +20,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/app/components/ui/dialog'
+import type { Snapshot } from '@/core'
 import { errorMessage } from '@/app/lib/errors'
+import { formatDate, plural } from '@/app/lib/format'
 import { NotAffiliated, PrivacyNote } from './PrivacyNote'
 
 export function SettingsDialog({
@@ -29,12 +31,19 @@ export function SettingsDialog({
   exportData,
   importData,
   deleteAll,
+  history,
+  onScreenExport,
+  forgetExport,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   exportData: () => string
   importData: (text: string) => void
   deleteAll: () => Promise<void>
+  /** Past exports, oldest first. */
+  history: Snapshot[]
+  onScreenExport: number | undefined
+  forgetExport: (takenAt: number) => Promise<void>
 }) {
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -115,10 +124,16 @@ export function SettingsDialog({
                 <AlertDialogAction
                   className="bg-destructive-strong text-white hover:bg-destructive-strong/90"
                   onClick={() => {
-                    void deleteAll().then(() => {
-                      onOpenChange(false)
-                      toast.success('All data deleted from this device.')
-                    })
+                    deleteAll()
+                      .then(() => {
+                        onOpenChange(false)
+                        toast.success('All data deleted from this device.')
+                      })
+                      .catch(() =>
+                        toast.error(
+                          "Couldn't delete everything. Close other Clout Protector tabs and try again.",
+                        ),
+                      )
                   }}
                 >
                   Delete everything
@@ -128,9 +143,91 @@ export function SettingsDialog({
           </AlertDialog>
         </section>
 
+        <ExportHistory history={history} onScreen={onScreenExport} forget={forgetExport} />
+
         <PrivacyNote />
         <NotAffiliated />
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** Every export remembered on this device, newest first, each removable on its own. */
+function ExportHistory({
+  history,
+  onScreen,
+  forget,
+}: {
+  history: Snapshot[]
+  onScreen: number | undefined
+  forget: (takenAt: number) => Promise<void>
+}) {
+  return (
+    <section aria-labelledby="history-heading" className="rounded-xl border bg-card p-5">
+      <h2 id="history-heading" className="flex items-center gap-2 font-semibold">
+        <History className="size-5 text-primary" aria-hidden /> Export history
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        The Changes tab compares exports in this list. Remove one that was loaded by mistake or is missing
+        people.
+      </p>
+      {history.length === 0 ? (
+        <p className="mt-3 text-sm text-muted-foreground">No exports saved yet.</p>
+      ) : (
+        <ul className="mt-3 divide-y" aria-label="Saved exports">
+          {[...history].reverse().map((snapshot) => {
+            const date = formatDate(snapshot.takenAt)
+            return (
+              <li key={snapshot.takenAt} className="flex items-center gap-3 py-2.5">
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="font-medium">
+                    {date}
+                    {snapshot.takenAt === onScreen && (
+                      <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">
+                        On screen
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {plural(snapshot.followers.length, 'follower')},{' '}
+                    {snapshot.following.length.toLocaleString('en')} following
+                  </p>
+                </div>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={`Remove the export from ${date}`}>
+                      <X aria-hidden />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Remove the export from {date}?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        {snapshot.takenAt === onScreen
+                          ? "It's the one on screen, so the next newest export takes its place, without follow dates. "
+                          : ''}
+                        Your keep list and ticks stay. To get it back, load the zip again.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={() => {
+                          forget(snapshot.takenAt)
+                            .then(() => toast.success(`Export from ${date} removed.`))
+                            .catch(() => toast.error("Couldn't remove that export. Try again."))
+                        }}
+                      >
+                        Remove
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
   )
 }

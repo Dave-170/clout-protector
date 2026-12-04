@@ -1,4 +1,4 @@
-import { Check, ExternalLink, Layers, Search, Star, StarOff, X } from 'lucide-react'
+import { Check, ExternalLink, Layers, Search, Star, StarOff, TriangleAlert, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { toast } from 'sonner'
@@ -8,6 +8,7 @@ import { Input } from '@/app/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/app/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/app/components/ui/tabs'
 import { formatMonthYear, plural } from '@/app/lib/format'
+import { INSTAGRAM_EXPORT_URL } from '@/app/lib/links'
 import { dismissPaceNote, isPaceNoteDismissed } from '@/app/lib/storage'
 import type { CloutStore, Session } from '@/app/useCloutStore'
 import { AccountList } from './AccountList'
@@ -108,6 +109,10 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
       filter === 'all' ? true : filter === 'done' ? done.has(a.username) : !done.has(a.username),
     ),
   )
+  const hasDates = useMemo(
+    () => [...session.data.following, ...session.data.followers].some((a) => a.followedAt !== undefined),
+    [session.data],
+  )
   const todo = analysis.notFollowingBack.filter((a) => !done.has(a.username))
   const doneCount = analysis.notFollowingBack.length - todo.length
 
@@ -170,6 +175,12 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
     </div>
   )
 
+  const noMatches = (
+    <EmptyState mood="shocked" title="No matches">
+      Nobody here matches that search.
+    </EmptyState>
+  )
+
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <motion.div
@@ -205,6 +216,32 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
         </div>
         <StatsBar stats={analysis.stats} />
       </motion.div>
+
+      {session.recentOnly && (
+        <div
+          role="note"
+          className="flex items-start gap-3 rounded-xl border border-amber-300/40 bg-amber-300/10 p-4 text-sm"
+        >
+          <TriangleAlert className="mt-0.5 size-5 shrink-0 text-amber-300" aria-hidden />
+          <div className="flex-1 space-y-2">
+            <p>
+              <strong>This export may be missing people.</strong> Every follow in it is from the last year,
+              which is what a short date range gives. If your account is older than that, request a new export
+              with <strong>Date range: All time</strong> and remove this one.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" asChild>
+                <a href={INSTAGRAM_EXPORT_URL} target="_blank" rel="noopener noreferrer">
+                  Open Instagram's export page <ExternalLink aria-hidden />
+                </a>
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => void store.forgetExport(session.takenAt)}>
+                Remove this export
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <AnimatePresence initial={false}>
         {!paceDismissed && analysis.stats.notFollowingBack > 0 && (
@@ -254,6 +291,11 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
 
         <TabsContent value="leaks" className="mt-4 space-y-3">
           {toolbar}
+          {!hasDates && sort !== 'az' && (
+            <p className="text-sm text-muted-foreground">
+              This export has no follow dates, so every list is in A–Z order.
+            </p>
+          )}
           {analysis.stats.notFollowingBack === 0 ? (
             <EmptyState mood="happy" title="Velvet rope, zero ghosts">
               Everyone you follow follows you back. Your clout is fully protected.
@@ -296,6 +338,8 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
             <EmptyState mood="sad" title="No fans yet">
               Everyone who follows you, you follow back. Very generous.
             </EmptyState>
+          ) : match(analysis.fans).length === 0 ? (
+            noMatches
           ) : (
             <>
               <p className="text-sm text-muted-foreground">They follow you, but you don't follow them.</p>
@@ -317,6 +361,8 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
               Tap the star on anyone you're happy to follow without a follow-back, like celebrities or brands.
               They'll move here and out of your main list.
             </EmptyState>
+          ) : match(analysis.kept).length === 0 ? (
+            noMatches
           ) : (
             <AccountList
               key={`kept-${sort}-${deferredQuery}`}

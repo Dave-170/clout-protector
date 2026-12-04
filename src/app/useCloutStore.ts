@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import {
   compareWithPrevious,
   createDemoAccount,
@@ -7,12 +8,14 @@ import {
   importState,
   readExport,
   recordExport,
+  removeExport,
   toSnapshot,
   type Changes,
   type FollowExport,
   type SavedData,
+  type Snapshot,
 } from '@/core'
-import { deleteEverything, loadStored, storeLatest, storeSaved } from './lib/storage'
+import { clearLatest, deleteEverything, loadStored, storeLatest, storeSaved } from './lib/storage'
 
 /** The export on screen. */
 export interface Session {
@@ -21,6 +24,8 @@ export interface Session {
   takenAt: number
   /** Demo sessions live in memory only and never touch saved data. */
   demo: boolean
+  /** Every follow in it is from the last year, as a short date range gives. */
+  recentOnly?: boolean
 }
 
 type Status = 'loading' | 'welcome' | 'ready'
@@ -30,6 +35,24 @@ export type LoadResult = 'current' | 'older'
 
 const toggle = (list: string[], name: string) =>
   list.includes(name) ? list.filter((n) => n !== name) : [...list, name]
+
+/** Saving can fail in private browsing or when the disk is full. The app still works; say so. */
+function warnNotSaved() {
+  toast.error(
+    "Couldn't save on this device, so this won't be here next visit. Private browsing or a full disk can cause this.",
+    { id: 'not-saved' },
+  )
+}
+
+/** A past export as a session. History keeps only usernames, so follow dates are unknown. */
+const snapshotSession = (snapshot: Snapshot): Session => ({
+  data: {
+    followers: snapshot.followers.map((username) => ({ username })),
+    following: snapshot.following.map((username) => ({ username })),
+  },
+  takenAt: snapshot.takenAt,
+  demo: false,
+})
 
 export function useCloutStore() {
   const [status, setStatus] = useState<Status>('loading')
@@ -43,7 +66,7 @@ export function useCloutStore() {
   const commitSaved = useCallback((next: SavedData) => {
     savedRef.current = next
     setSaved(next)
-    void storeSaved(next)
+    storeSaved(next).catch(warnNotSaved)
   }, [])
 
   useEffect(() => {
@@ -58,7 +81,12 @@ export function useCloutStore() {
           setStatus('ready')
         } else setStatus('welcome')
       })
-      .catch(() => setStatus('welcome'))
+      .catch(() => {
+        setStatus('welcome')
+        toast.error("Couldn't open your saved data. Close other Clout Protector tabs and reload.", {
+          id: 'not-loaded',
+        })
+      })
   }, [])
 
   const demo = session?.demo ?? false
@@ -78,11 +106,11 @@ export function useCloutStore() {
    */
   const loadExport = useCallback(
     async (files: File[]): Promise<LoadResult> => {
-      const { exportedAt, ...data } = await readExport(files)
+      const { exportedAt, recentOnly, ...data } = await readExport(files)
       commitSaved(recordExport(savedRef.current, toSnapshot(data, exportedAt)))
       if (realSession && exportedAt < realSession.takenAt) return 'older'
-      const real = { data, takenAt: exportedAt, demo: false }
-      await storeLatest({ data, takenAt: exportedAt })
+      const real: Session = { data, takenAt: exportedAt, demo: false, recentOnly }
+      await storeLatest({ data, takenAt: exportedAt, recentOnly }).catch(warnNotSaved)
       setSession(real)
       setRealSession(real)
       setStatus('ready')
@@ -109,6 +137,28 @@ export function useCloutStore() {
 
   /** Replaces the saved keep list, ticks and past exports with the ones in the file. */
   const importData = useCallback((text: string) => commitSaved(importState(text)), [commitSaved])
+
+  /**
+   * Forgets one past export. If it's the one on screen, the newest export left takes its place
+   * (without follow dates, which history doesn't keep), or the app starts over when none is left.
+   */
+  const forgetExport = useCallback(
+    async (takenAt: number) => {
+      const next = removeExport(savedRef.current, takenAt)
+      commitSaved(next)
+      if (realSession?.takenAt !== takenAt) return
+      const newest = next.snapshots.at(-1)
+      const replacement = newest && snapshotSession(newest)
+      if (replacement) await storeLatest(replacement).catch(warnNotSaved)
+      else await clearLatest().catch(warnNotSaved)
+      setRealSession(replacement)
+      if (!demo) {
+        setSession(replacement)
+        setStatus(replacement ? 'ready' : 'welcome')
+      }
+    },
+    [commitSaved, realSession, demo],
+  )
 
   const deleteAll = useCallback(async () => {
     await deleteEverything()
@@ -137,6 +187,10 @@ export function useCloutStore() {
     loadExport,
     startDemo,
     exitDemo,
+    /** Past exports, oldest first. Always the real ones, even in demo mode. */
+    history: saved.snapshots,
+    onScreenExport: realSession?.takenAt,
+    forgetExport,
     exportData: () => exportState(saved),
     importData,
     deleteAll,

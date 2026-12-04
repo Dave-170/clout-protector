@@ -10,6 +10,7 @@ export {
   importState,
   MAX_SNAPSHOTS,
   recordExport,
+  removeExport,
   type SavedData,
 } from './savedData'
 export {

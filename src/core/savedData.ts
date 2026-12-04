@@ -36,6 +36,11 @@ export function recordExport(saved: SavedData, snapshot: Snapshot): SavedData {
   return { ...saved, snapshots, done: saved.done.filter((name) => stillFollowing.has(name)) }
 }
 
+/** Forgets one past export, such as one loaded by mistake. The keep list and ticks stay. */
+export function removeExport(saved: SavedData, takenAt: number): SavedData {
+  return { ...saved, snapshots: saved.snapshots.filter((s) => s.takenAt !== takenAt) }
+}
+
 /** The file written by "Export my data". */
 export function exportState(data: SavedData): string {
   return JSON.stringify({ app: APP, version: VERSION, ...data }, null, 2)

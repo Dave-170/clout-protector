@@ -125,6 +125,9 @@ export function App() {
         exportData={store.exportData}
         importData={store.importData}
         deleteAll={store.deleteAll}
+        history={store.history}
+        onScreenExport={store.onScreenExport}
+        forgetExport={store.forgetExport}
       />
     </div>
   )
