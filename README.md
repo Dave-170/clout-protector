@@ -14,14 +14,16 @@
 
 ## What it does
 
-Request your data export from Instagram ([Accounts Center → Export your information](https://accountscenter.instagram.com/info_and_permissions/dyi/): **Followers and following**, **All time**, **JSON**), drop the zip into Clout Protector, and it shows you:
+Request your data export from Instagram ([Accounts Center → Export your information](https://accountscenter.instagram.com/info_and_permissions/dyi/): **Followers and following**, **All time**, **JSON**), drop the zip (or the folder, if your computer unzipped it) into Clout Protector, and it shows you:
 
 - **Who doesn't follow you back**, sorted by who you've followed longest. Each row says when you followed them.
 - **Review one by one**: open a profile, unfollow in Instagram, come back, tap **Done**. Keyboard shortcuts on desktop.
 - **A keep list** for celebrities and brands you're happy to follow anyway.
 - **Fans**: people who follow you that you don't follow back.
-- **Changes**: who unfollowed you and who followed you since your previous export. Have an old export lying around? Add it and Clout Protector slots it into your history by the date Instagram made it.
+- **Changes**: who unfollowed you and who followed you since your previous export. Have an old export lying around? Add it and Clout Protector slots it into your history by the date Instagram made it. Remove any export from the history in **Settings**.
 - **Stats**: followers, following, mutuals, don't follow back, fans.
+
+It checks the export is complete first: one missing a list, or files from two exports mixed together, is refused with a reason, and an export that only covers the last year (a short date range) gets a warning.
 
 No export yet? Try it with **demo data** on the app's first screen.
 
@@ -41,16 +43,16 @@ Clout Protector is an independent open-source project. It is not affiliated with
 
 ## How it's built
 
-| Part                | Tools                                                                                        |
-| ------------------- | -------------------------------------------------------------------------------------------- |
-| App                 | React 19, TypeScript 7 (strict), Vite 8, Tailwind CSS 4, shadcn/ui, Motion, TanStack Virtual |
-| Landing page        | Hand-written HTML with the Scroll Craft scroll engine and SVG illustration                   |
-| Export reading      | JSZip, plus the browser's DOMParser for HTML exports                                         |
-| Storage             | IndexedDB on the device (idb-keyval)                                                         |
-| Offline and install | PWA via vite-plugin-pwa                                                                      |
-| Tests               | Vitest unit tests, Playwright end-to-end tests on desktop and phone sizes                    |
-| Quality             | oxlint, Prettier, GitHub Actions CI, Dependabot                                              |
-| Hosting             | GitHub Pages, deployed by GitHub Actions only when every check passes                        |
+| Part                | Tools                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| App                 | React 19, TypeScript 7 (strict), Vite 8, Tailwind CSS 4, shadcn/ui, Motion, TanStack Virtual               |
+| Landing page        | Hand-written HTML with the Scroll Craft scroll engine and SVG illustration                                 |
+| Export reading      | zip.js (reads only the files it needs, so multi-gigabyte exports are fine), DOMParser for HTML             |
+| Storage             | IndexedDB on the device (idb-keyval)                                                                       |
+| Offline and install | PWA via vite-plugin-pwa                                                                                    |
+| Tests               | Vitest unit tests; Playwright end-to-end, accessibility (axe) and offline tests on desktop and phone sizes |
+| Quality             | oxlint, Prettier, GitHub Actions CI, Dependabot                                                            |
+| Hosting             | GitHub Pages, deployed by GitHub Actions only when every check passes                                      |
 
 ```
 src/core/      Plain TypeScript, no React: reading exports, the analysis, comparisons, saved data, demo data
@@ -60,9 +62,9 @@ tests/e2e/     Playwright tests
 scripts/       Icon and screenshot generators
 ```
 
-The core logic has no UI code in it, so it's easy to test and to reuse. It was written test-first at four seams: `readExport` (zip, JSON or HTML in; followers, following and the export's date out), `analyze` (lists, sort order and stats), `compareSnapshots` and `compareWithPrevious` (who unfollowed you), and the saved-data functions `recordExport` and `importState` (keeping the export history in date order, and validating a data file).
+The core logic has no UI code in it, so it's easy to test and to reuse. It was written test-first at four seams: `readExport` (zip, JSON or HTML in; followers, following and the export's date out), `analyze` (lists, sort order and stats), `compareSnapshots` and `compareWithPrevious` (who unfollowed you), and the saved-data functions `recordExport`, `removeExport` and `importState` (keeping the export history in date order, removing one export, and validating a data file).
 
-`readExport` handles both the current and older Instagram export layouts: usernames in `title` or in `value`, profile links with or without `/_u/`, followers split across `followers_1.json`, `followers_2.json` and so on, and HTML exports.
+`readExport` handles both the current and older Instagram export layouts: usernames in `title` or in `value`, profile links with or without `/_u/`, followers split across `followers_1.json`, `followers_2.json` and so on, and HTML exports with dates in any of Instagram's languages. It refuses an export missing either list and files from more than one export, and flags one where every follow is from the last year.
 
 ## Run it yourself
 

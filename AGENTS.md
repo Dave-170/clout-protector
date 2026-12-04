@@ -32,7 +32,7 @@ Node version is in `.nvmrc`. Install with `npm ci`.
 
 ## How to work
 
-- Work test-first in `src/core/`. Unit tests sit at four agreed seams: `readExport`, `analyze`, snapshot comparison (`compareSnapshots`, `compareWithPrevious`) and saved data (`recordExport`, `importState`). Test behaviour through those functions, not internals. Add a new seam only after agreeing it with the maintainer.
+- Work test-first in `src/core/`. Unit tests sit at four agreed seams: `readExport`, `analyze`, snapshot comparison (`compareSnapshots`, `compareWithPrevious`) and saved data (`recordExport`, `removeExport`, `importState`). Test behaviour through those functions, not internals. Add a new seam only after agreeing it with the maintainer.
 - Check `git status` before editing and leave unrelated changes alone.
 - Make small, coherent changes. Run `npm run check` and `npm run test:e2e` before saying a change is done, and report what ran, what passed, and anything unverified.
 - Add a regression test for meaningful bug fixes where practical.
