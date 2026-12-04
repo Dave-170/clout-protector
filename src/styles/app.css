@@ -74,6 +74,157 @@
   }
 }
 
+/*
+ * The cartoons on the stat cards. Each moving part plays twice when its card appears, then rests;
+ * hovering the card plays it again. The "-again" copies exist because switching to a different
+ * animation name is what restarts an animation in CSS. Nothing loops forever, so screenshots and
+ * tests can wait for the page to go still.
+ */
+.stat-art [data-a] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: var(--cp-name) 1.3s ease-in-out calc(var(--cp-base, 0ms) + var(--cp-delay, 0ms)) 2 both;
+}
+.stat-art :is([data-a='pulse'], [data-a='twinkle']) {
+  transform-origin: 50% 50%;
+}
+.stat-art [data-a='bob'] {
+  --cp-name: cp-bob;
+}
+.stat-art [data-a='float'] {
+  --cp-name: cp-float;
+}
+.stat-art [data-a='pulse'] {
+  --cp-name: cp-pulse;
+}
+.stat-art [data-a='sway'] {
+  --cp-name: cp-sway;
+}
+.stat-art [data-a='hop'] {
+  --cp-name: cp-hop;
+}
+.stat-art [data-a='twinkle'] {
+  --cp-name: cp-twinkle;
+}
+.group:hover .stat-art [data-a] {
+  --cp-base: 0ms;
+}
+.group:hover .stat-art [data-a='bob'] {
+  --cp-name: cp-bob-again;
+}
+.group:hover .stat-art [data-a='float'] {
+  --cp-name: cp-float-again;
+}
+.group:hover .stat-art [data-a='pulse'] {
+  --cp-name: cp-pulse-again;
+}
+.group:hover .stat-art [data-a='sway'] {
+  --cp-name: cp-sway-again;
+}
+.group:hover .stat-art [data-a='hop'] {
+  --cp-name: cp-hop-again;
+}
+.group:hover .stat-art [data-a='twinkle'] {
+  --cp-name: cp-twinkle-again;
+}
+
+@keyframes cp-bob {
+  50% {
+    translate: 0 -3px;
+  }
+}
+@keyframes cp-bob-again {
+  50% {
+    translate: 0 -3px;
+  }
+}
+@keyframes cp-float {
+  50% {
+    translate: 0 -4px;
+    opacity: 0.6;
+  }
+}
+@keyframes cp-float-again {
+  50% {
+    translate: 0 -4px;
+    opacity: 0.6;
+  }
+}
+@keyframes cp-pulse {
+  30% {
+    scale: 1.3;
+  }
+  60% {
+    scale: 0.95;
+  }
+}
+@keyframes cp-pulse-again {
+  30% {
+    scale: 1.3;
+  }
+  60% {
+    scale: 0.95;
+  }
+}
+@keyframes cp-sway {
+  25% {
+    rotate: -8deg;
+    translate: -2px 0;
+  }
+  75% {
+    rotate: 8deg;
+    translate: 2px 0;
+  }
+}
+@keyframes cp-sway-again {
+  25% {
+    rotate: -8deg;
+    translate: -2px 0;
+  }
+  75% {
+    rotate: 8deg;
+    translate: 2px 0;
+  }
+}
+@keyframes cp-hop {
+  35% {
+    translate: 0 -6px;
+    scale: 0.96 1.04;
+  }
+  55% {
+    translate: 0 0;
+    scale: 1.06 0.94;
+  }
+  70% {
+    scale: 1;
+  }
+}
+@keyframes cp-hop-again {
+  35% {
+    translate: 0 -6px;
+    scale: 0.96 1.04;
+  }
+  55% {
+    translate: 0 0;
+    scale: 1.06 0.94;
+  }
+  70% {
+    scale: 1;
+  }
+}
+@keyframes cp-twinkle {
+  50% {
+    scale: 0.4;
+    opacity: 0.3;
+  }
+}
+@keyframes cp-twinkle-again {
+  50% {
+    scale: 0.4;
+    opacity: 0.3;
+  }
+}
+
 /* Anyone who asks for less motion gets the end state straight away. */
 @media (prefers-reduced-motion: reduce) {
   *,

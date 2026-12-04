@@ -39,7 +39,11 @@ async function startDemo(page: Page) {
 
 /** Waits until the entrance animations have finished, so stills don't catch anything mid-fade. */
 async function settled(page: Page) {
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
+  await page.waitForFunction(
+    () =>
+      document.getAnimations().every((a) => a.playState !== 'running') &&
+      !document.querySelector('[data-counting]'),
+  )
   await page.waitForTimeout(100)
 }
 
