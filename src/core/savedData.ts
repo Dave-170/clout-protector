@@ -64,7 +64,9 @@ export function importState(text: string): SavedData {
   }
   const file = (parsed && typeof parsed === 'object' ? parsed : {}) as Record<string, unknown>
   if (file.app !== APP) {
-    throw new ImportError("This isn't a Clout Protector data file. Choose a file made with Export my data.")
+    throw new ImportError(
+      "This isn't a Clout Protector data file. Choose a file saved with Export my data in Settings.",
+    )
   }
   if (typeof file.version !== 'number' || file.version > VERSION) {
     throw new ImportError(

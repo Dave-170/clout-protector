@@ -94,7 +94,7 @@ export function ReviewMode({
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {current.followedAt
-                    ? `Following since ${formatMonthYear(current.followedAt)}. Never followed back.`
+                    ? `Following since ${formatMonthYear(current.followedAt)}. Doesn't follow you back.`
                     : "Doesn't follow you back."}
                 </p>
                 <div className="mt-3 grid w-full gap-2">

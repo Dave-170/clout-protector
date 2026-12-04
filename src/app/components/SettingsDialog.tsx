@@ -73,7 +73,9 @@ export function SettingsDialog({
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-xl">Settings</DialogTitle>
-          <DialogDescription>Move your data to another device, or wipe it from this one.</DialogDescription>
+          <DialogDescription>
+            Move your data to another device, manage past exports, or wipe it all from this one.
+          </DialogDescription>
         </DialogHeader>
 
         <section className="space-y-3">

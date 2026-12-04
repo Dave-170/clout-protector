@@ -211,8 +211,9 @@ export async function readExport(files: File[]): Promise<DatedExport> {
 
   if (!followerFiles.length && !followingFiles.length) {
     throw new ExportError(
-      'No follower lists in these files. Drop the zip as Instagram sent it, or the whole folder if you ' +
-        'unzipped it. If that\'s what you did, request a new export that includes "Followers and following".',
+      "Couldn't find your followers and following lists in these files. Drop the zip as Instagram sent " +
+        'it, or the whole folder if you unzipped it. If you did, request a new export that includes ' +
+        '"Followers and following".',
     )
   }
   // Each export has exactly one following file, so two means two exports. Merging them would give
@@ -222,13 +223,13 @@ export async function readExport(files: File[]): Promise<DatedExport> {
   }
   if (!followerFiles.length) {
     throw new ExportError(
-      "This export has who you follow but not your followers, so every account would look like it doesn't " +
-        'follow you back. Drop the whole zip or folder, not single files.',
+      "These files have who you follow but not your followers, so there's nothing to check them against. " +
+        'Drop the whole zip or folder, not single files.',
     )
   }
   if (!followingFiles.length) {
     throw new ExportError(
-      'This export has your followers but not your following list. Drop the whole zip or folder, not single files.',
+      'These files have your followers but not your following list. Drop the whole zip or folder, not single files.',
     )
   }
 

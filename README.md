@@ -23,7 +23,7 @@ Request your data export from Instagram ([Accounts Center → Export your inform
 - **Changes**: who unfollowed you and who followed you since your previous export. Have an old export lying around? Add it and Clout Protector slots it into your history by the date Instagram made it. Remove any export from the history in **Settings**.
 - **Stats**: followers, following, mutuals, don't follow back, fans.
 
-It checks the export is complete first: one missing a list, or files from two exports mixed together, is refused with a reason, and an export that only covers the last year (a short date range) gets a warning.
+It checks the export first. An export missing either list, or files from two exports mixed together, is refused with the reason. If every follow in an export is from the last year, which usually means it was made with a short date range, you get a warning.
 
 No export yet? Try it with **demo data** on the app's first screen.
 
@@ -62,7 +62,7 @@ tests/e2e/     Playwright tests
 scripts/       Icon and screenshot generators
 ```
 
-The core logic has no UI code in it, so it's easy to test and to reuse. It was written test-first at four seams: `readExport` (zip, JSON or HTML in; followers, following and the export's date out), `analyze` (lists, sort order and stats), `compareSnapshots` and `compareWithPrevious` (who unfollowed you), and the saved-data functions `recordExport`, `removeExport` and `importState` (keeping the export history in date order, removing one export, and validating a data file).
+The core logic has no UI code in it, so it's easy to test and to reuse. Its unit tests go through four entry points: `readExport` (zip, JSON or HTML in; followers, following and the export's date out), `analyze` (lists, sort order and stats), `compareSnapshots` and `compareWithPrevious` (who unfollowed you), and the saved-data functions `recordExport`, `removeExport` and `importState` (keeping the export history in date order, removing one export, and validating a data file).
 
 `readExport` handles both the current and older Instagram export layouts: usernames in `title` or in `value`, profile links with or without `/_u/`, followers split across `followers_1.json`, `followers_2.json` and so on, and HTML exports with dates in any of Instagram's languages. It refuses an export missing either list and files from more than one export, and flags one where every follow is from the last year.
 

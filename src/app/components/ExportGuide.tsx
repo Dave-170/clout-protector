@@ -118,8 +118,8 @@ export function ExportGuide({ className }: { className?: string }) {
         <p className="font-semibold">Then wait for the email</p>
         <p className="mt-1 text-muted-foreground">
           Instagram emails you when the export is ready: usually within minutes, sometimes a day or two for
-          big accounts. Download the zip from that email, leave it zipped, and drop it here. The download link
-          expires after a few days.
+          big accounts. Download the zip from that email and drop it here. The download link expires after a
+          few days.
         </p>
       </div>
 

@@ -121,7 +121,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
     toast.success(
       result === 'older'
         ? 'Older export added. Changes now compares against it.'
-        : 'That export is newer than the one loaded, so it is now the one on screen.',
+        : "That export is newer than the one on screen, so it's shown now.",
     )
   }
 
@@ -226,8 +226,8 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
           <div className="flex-1 space-y-2">
             <p>
               <strong>This export may be missing people.</strong> Every follow in it is from the last year,
-              which is what a short date range gives. If your account is older than that, request a new export
-              with <strong>Date range: All time</strong> and remove this one.
+              which usually means it was made with a short date range. If your account is older than that,
+              request a new export with <strong>Date range: All time</strong> and remove this one.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" asChild>
@@ -298,7 +298,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
           )}
           {analysis.stats.notFollowingBack === 0 ? (
             <EmptyState mood="happy" title="Velvet rope, zero ghosts">
-              Everyone you follow follows you back. Your clout is fully protected.
+              Nobody left outside the rope. Your clout is fully protected.
             </EmptyState>
           ) : leaks.length === 0 ? (
             <EmptyState mood="shocked" title="No matches">

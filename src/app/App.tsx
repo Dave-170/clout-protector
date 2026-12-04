@@ -38,7 +38,7 @@ export function App() {
     setLoadOpen(false)
     toast.success(
       result === 'older'
-        ? 'That export is older than the one on screen, so it was added to your history for comparing.'
+        ? 'That export is older than the one on screen, so it was added to your history.'
         : 'Export loaded.',
     )
   }
