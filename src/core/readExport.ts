@@ -40,19 +40,84 @@ function accountsFromJson(text: string): Account[] {
   return entriesFromJson(JSON.parse(text)).flatMap((entry) => entryToAccount(entry) ?? [])
 }
 
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
-const HTML_DATE = /([a-z]{3})[a-z]* (\d{1,2}),? (\d{4}),? (\d{1,2}):(\d{2}) ?([ap]m)?/i
+/** Strips accents and case, so "März", "marz" and "MÄRZ" all match. */
+const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
-/** HTML exports print dates like "Mar 14, 2021 10:00 am" in the viewer's local time. */
-function parseHtmlDate(text: string): number | undefined {
-  const m = HTML_DATE.exec(text)
-  if (!m) return undefined
-  const [, mon = '', day = '', year = '', hour = '', minute = '', ampm] = m
-  const month = MONTHS.indexOf(mon.toLowerCase())
-  if (month < 0) return undefined
-  let h = Number(hour)
-  if (ampm) h = (h % 12) + (ampm.toLowerCase() === 'pm' ? 12 : 0)
-  return new Date(Number(year), month, Number(day), h, Number(minute)).getTime()
+// Instagram prints HTML dates in the account's language. Month names for the languages it offers,
+// long and short, taken from the browser's own date formatting.
+const LOCALES = [
+  'en',
+  'fr',
+  'de',
+  'es',
+  'it',
+  'pt',
+  'nl',
+  'sv',
+  'da',
+  'nb',
+  'fi',
+  'pl',
+  'cs',
+  'sk',
+  'hu',
+  'ro',
+  'hr',
+  'tr',
+  'id',
+  'ms',
+  'tl',
+  'vi',
+  'el',
+  'ru',
+  'uk',
+]
+let monthNames: Map<string, number> | undefined
+function monthIndex(word: string): number | undefined {
+  if (!monthNames) {
+    monthNames = new Map()
+    for (const locale of LOCALES) {
+      for (const style of ['long', 'short'] as const) {
+        const format = new Intl.DateTimeFormat(locale, { month: style, timeZone: 'UTC' })
+        // Both the standalone form and the one used inside a full date ("de marzo", "14. März").
+        const inDate = new Intl.DateTimeFormat(locale, { day: 'numeric', month: style, timeZone: 'UTC' })
+        for (let month = 0; month < 12; month++) {
+          const date = new Date(Date.UTC(2021, month, 14))
+          for (const text of [format.format(date), inDate.format(date)]) {
+            for (const name of fold(text).split(/[^\p{L}]+/u)) {
+              if (name.length >= 3 && !monthNames.has(name)) monthNames.set(name, month)
+            }
+          }
+        }
+      }
+    }
+  }
+  return monthNames.get(word)
+}
+
+/**
+ * HTML exports print dates like "Mar 14, 2021 10:00 am", "14 mars 2021, 10:00" or "2. Juli 2023 08:30",
+ * in the viewer's local time and language.
+ */
+function parseHtmlDate(raw: string): number | undefined {
+  const text = fold(raw)
+  const time = /(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap])\.?\s?m\b/.exec(text) ?? /(\d{1,2}):(\d{2})/.exec(text)
+  let hour = Number(time?.[1] ?? 0)
+  const minute = Number(time?.[2] ?? 0)
+  if (time?.[3]) hour = (hour % 12) + (time[3] === 'p' ? 12 : 0)
+  const rest = time ? text.replace(time[0], ' ') : text
+
+  const cjk = /(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})/.exec(rest)
+  if (cjk) return new Date(Number(cjk[1]), Number(cjk[2]) - 1, Number(cjk[3]), hour, minute).getTime()
+
+  const year = /\b(\d{4})\b/.exec(rest)?.[1]
+  const day = /\b(\d{1,2})\b/.exec(rest.replace(year ?? '', ' '))?.[1]
+  const month = rest
+    .split(/[^\p{L}]+/u)
+    .map(monthIndex)
+    .find((m) => m !== undefined)
+  if (!year || !day || month === undefined) return undefined
+  return new Date(Number(year), month, Number(day), hour, minute).getTime()
 }
 
 function accountsFromHtml(text: string): Account[] {
@@ -83,19 +148,28 @@ interface Source {
   text: () => Promise<string>
 }
 
+const isFollowFile = (name: string) => FOLLOWERS_FILE.test(name) || FOLLOWING_FILE.test(name)
+
 async function expand(files: File[]): Promise<Source[]> {
   const sources: Source[] = []
   for (const file of files) {
     if (/\.zip$/i.test(file.name)) {
-      const { default: JSZip } = await import('jszip')
-      const zip = await JSZip.loadAsync(await file.arrayBuffer()).catch(() => {
+      // zip.js reads only the zip's index and the few files needed, straight from disk. A full export
+      // with photos and videos can run to gigabytes, far too much to load into memory whole.
+      const { BlobReader, TextWriter, ZipReader, configure } = await import('@zip.js/zip.js/index-native.js')
+      configure({ useWebWorkers: false })
+      const entries = await new ZipReader(new BlobReader(file)).getEntries().catch(() => {
         throw new ExportError(`${file.name} couldn't be opened as a zip. Try downloading it again.`)
       })
-      zip.forEach((path, entry) => {
-        if (!entry.dir)
-          sources.push({ name: path, date: entry.date.getTime(), text: () => entry.async('string') })
-      })
-    } else {
+      for (const entry of entries) {
+        if (entry.directory || !isFollowFile(entry.filename)) continue
+        sources.push({
+          name: entry.filename,
+          date: entry.lastModDate.getTime(),
+          text: () => entry.getData(new TextWriter()),
+        })
+      }
+    } else if (isFollowFile(file.webkitRelativePath || file.name)) {
       sources.push({
         name: file.webkitRelativePath || file.name,
         date: file.lastModified,
@@ -131,19 +205,52 @@ async function read(source: Source): Promise<Account[]> {
  * followers and following files picked by hand, in JSON or HTML.
  */
 export async function readExport(files: File[]): Promise<DatedExport> {
-  const followers: Account[] = []
-  const following: Account[] = []
-  let exportedAt = 0
-  for (const source of await expand(files)) {
-    if (FOLLOWERS_FILE.test(source.name)) followers.push(...(await read(source)))
-    else if (FOLLOWING_FILE.test(source.name)) following.push(...(await read(source)))
-    else continue
-    exportedAt = Math.max(exportedAt, source.date)
-  }
-  if (!exportedAt) {
+  const sources = await expand(files)
+  const followerFiles = sources.filter((s) => FOLLOWERS_FILE.test(s.name))
+  const followingFiles = sources.filter((s) => FOLLOWING_FILE.test(s.name))
+
+  if (!followerFiles.length && !followingFiles.length) {
     throw new ExportError(
-      'No follower lists in these files. Request a new export that includes "Followers and following".',
+      'No follower lists in these files. Drop the zip as Instagram sent it, or the whole folder if you ' +
+        'unzipped it. If that\'s what you did, request a new export that includes "Followers and following".',
     )
   }
-  return { followers: dedupe(followers), following: dedupe(following), exportedAt }
+  // Each export has exactly one following file, so two means two exports. Merging them would give
+  // a list that was never true at any one time.
+  if (followingFiles.length > 1) {
+    throw new ExportError('These files come from more than one export. Load one export at a time.')
+  }
+  if (!followerFiles.length) {
+    throw new ExportError(
+      "This export has who you follow but not your followers, so every account would look like it doesn't " +
+        'follow you back. Drop the whole zip or folder, not single files.',
+    )
+  }
+  if (!followingFiles.length) {
+    throw new ExportError(
+      'This export has your followers but not your following list. Drop the whole zip or folder, not single files.',
+    )
+  }
+
+  const followers = dedupe((await Promise.all(followerFiles.map(read))).flat())
+  const following = dedupe((await Promise.all(followingFiles.map(read))).flat())
+  const exportedAt = Math.max(...[...followerFiles, ...followingFiles].map((s) => s.date))
+  return {
+    followers,
+    following,
+    exportedAt,
+    recentOnly: coversRecentOnly([...followers, ...following], exportedAt),
+  }
+}
+
+const YEAR = 366 * 24 * 60 * 60 * 1000
+
+/**
+ * True when every dated follow falls in the year before the export. That's what a "Last year" or
+ * shorter date range gives, and it leaves older follows out of both lists. (A brand-new account looks
+ * the same, so the app warns rather than refuses.)
+ */
+function coversRecentOnly(accounts: Account[], exportedAt: number): boolean {
+  const dates = accounts.flatMap((a) => a.followedAt ?? [])
+  return dates.length > 0 && Math.min(...dates) > exportedAt - YEAR
 }

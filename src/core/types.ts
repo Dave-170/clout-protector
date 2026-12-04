@@ -16,4 +16,9 @@ export interface FollowExport {
 export interface DatedExport extends FollowExport {
   /** Milliseconds since the epoch. */
   exportedAt: number
+  /**
+   * Every dated follow is from the year before the export, as when a short date range was picked.
+   * Older follows may be missing from both lists.
+   */
+  recentOnly?: boolean
 }
