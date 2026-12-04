@@ -14,7 +14,7 @@
 
 ## What it does
 
-Request your data export from Instagram, drop the zip into Clout Protector, and it shows you:
+Request your data export from Instagram ([Accounts Center → Export your information](https://accountscenter.instagram.com/info_and_permissions/dyi/): **Followers and following**, **All time**, **JSON**), drop the zip into Clout Protector, and it shows you:
 
 - **Who doesn't follow you back**, sorted by who you've followed longest. Each row says when you followed them.
 - **Review one by one**: open a profile, unfollow in Instagram, come back, tap **Done**. Keyboard shortcuts on desktop.

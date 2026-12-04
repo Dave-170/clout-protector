@@ -13,6 +13,7 @@ import { ExportDrop } from './components/ExportDrop'
 import { ExportGuide } from './components/ExportGuide'
 import { Mascot, Wordmark } from './components/Logo'
 import { NotAffiliated } from './components/PrivacyNote'
+import { REPO_URL } from './lib/links'
 import { ProfileLinksContext } from './lib/profileLinks'
 import { SettingsDialog } from './components/SettingsDialog'
 import { Welcome } from './components/Welcome'
@@ -20,8 +21,6 @@ import { useCloutStore } from './useCloutStore'
 
 // The dashboard (lists, review mode, analysis) loads only once there's data to show.
 const Dashboard = lazy(() => import('./components/Dashboard').then((m) => ({ default: m.Dashboard })))
-
-export const REPO_URL = 'https://github.com/Dave-170/clout-protector'
 
 export function App() {
   const store = useCloutStore()
@@ -31,7 +30,7 @@ export function App() {
 
   // Each newly shown screen starts at the top, rather than wherever the last one was scrolled.
   useEffect(() => {
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }, [status, session?.takenAt, session?.demo])
 
   async function loadExport(files: File[]) {

@@ -5,6 +5,12 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/app/')
 })
 
+test("the welcome screen links straight to Instagram's export page", async ({ page }) => {
+  const link = page.getByRole('link', { name: "Open Instagram's export page" })
+  await expect(link).toHaveAttribute('href', 'https://accountscenter.instagram.com/info_and_permissions/dyi/')
+  await expect(link).toHaveAttribute('target', '_blank')
+})
+
 test('demo data: keep one person, tick one off', async ({ page }) => {
   await page.getByRole('button', { name: 'Try it with demo data' }).click()
 
