@@ -17,14 +17,21 @@ export function StatsBar({ stats }: { stats: Analysis['stats'] }) {
           key={key}
           // On phones: three cards on the first row, two wider ones on the second.
           className={cn(
-            'rounded-xl border p-3 sm:col-span-1',
+            'animate-in rounded-xl border p-3 animation-duration-500 fade-in-0 fill-mode-backwards slide-in-from-bottom-2 sm:col-span-1',
             i < 3 ? 'col-span-2' : 'col-span-3',
             key === 'notFollowingBack' ? 'border-primary/40 bg-primary/10' : 'bg-card',
           )}
+          style={{ animationDelay: `${120 + i * 50}ms` }}
         >
           <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
           <dd className="mt-0.5 font-display text-2xl font-bold tabular-nums sm:text-3xl" data-stat={key}>
-            {stats[key].toLocaleString('en')}
+            {/* Keyed by value, so a change (keeping someone, say) gives the number a small pop. */}
+            <span
+              key={stats[key]}
+              className="inline-block animate-in animation-duration-300 fade-in-50 zoom-in-90"
+            >
+              {stats[key].toLocaleString('en')}
+            </span>
           </dd>
         </div>
       ))}

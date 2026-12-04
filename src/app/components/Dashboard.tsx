@@ -1,4 +1,5 @@
 import { Check, ExternalLink, Layers, Search, Star, StarOff, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { analyze, type Account, type SortOrder } from '@/core'
@@ -171,14 +172,24 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-      <div className="space-y-4">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-4"
+      >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1
               className="font-display text-3xl font-bold tracking-tight sm:text-4xl"
               data-testid="leak-heading"
             >
-              {leakHeading(analysis.stats.notFollowingBack)}
+              <span
+                key={analysis.stats.notFollowingBack}
+                className="inline-block animate-in animation-duration-300 fade-in-50 slide-in-from-bottom-1"
+              >
+                {leakHeading(analysis.stats.notFollowingBack)}
+              </span>
             </h1>
             <p className="mt-1 text-muted-foreground">
               {analysis.stats.notFollowingBack
@@ -193,29 +204,43 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
           )}
         </div>
         <StatsBar stats={analysis.stats} />
-      </div>
+      </motion.div>
 
-      {!paceDismissed && analysis.stats.notFollowingBack > 0 && (
-        <div role="note" className="flex items-start gap-3 rounded-xl border bg-card p-4 text-sm">
-          <p className="flex-1">
-            <strong>Take it slow.</strong> Instagram may briefly block accounts that unfollow lots of people
-            quickly. If your list is long, spread it over a few days.
-          </p>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Dismiss"
-            onClick={() => {
-              dismissPaceNote()
-              setPaceDismissed(true)
-            }}
+      <AnimatePresence initial={false}>
+        {!paceDismissed && analysis.stats.notFollowingBack > 0 && (
+          <motion.div
+            key="pace"
+            role="note"
+            exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="overflow-hidden"
           >
-            <X aria-hidden />
-          </Button>
-        </div>
-      )}
+            <div className="flex animate-in items-start gap-3 rounded-xl border bg-card p-4 text-sm delay-200 animation-duration-500 fade-in-0 fill-mode-backwards slide-in-from-bottom-2">
+              <p className="flex-1">
+                <strong>Take it slow.</strong> Instagram may briefly block accounts that unfollow lots of
+                people quickly. If your list is long, spread it over a few days.
+              </p>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Dismiss"
+                onClick={() => {
+                  dismissPaceNote()
+                  setPaceDismissed(true)
+                }}
+              >
+                <X aria-hidden />
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
+      <Tabs
+        value={tab}
+        onValueChange={(v) => setTab(v as Tab)}
+        className="animate-in delay-300 animation-duration-500 fade-in-0 fill-mode-backwards slide-in-from-bottom-2"
+      >
         <TabsList className="grid w-full grid-cols-2 group-data-[orientation=horizontal]/tabs:h-auto sm:inline-flex sm:w-auto">
           {tabs.map((t) => (
             <TabsTrigger key={t.value} value={t.value} className="px-3 py-1.5">
@@ -314,7 +339,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
           )}
         </TabsContent>
 
-        <TabsContent value="changes" className="mt-4">
+        <TabsContent value="changes" className="mt-4 space-y-3">
           <ChangesView changes={store.changes} onOlderExport={session.demo ? undefined : addOlderExport} />
         </TabsContent>
       </Tabs>

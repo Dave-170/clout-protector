@@ -73,3 +73,19 @@
     @apply outline-2 outline-offset-2 outline-ring;
   }
 }
+
+/* Anyone who asks for less motion gets the end state straight away. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}

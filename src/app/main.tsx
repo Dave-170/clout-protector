@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
@@ -13,9 +14,11 @@ if (!root) throw new Error('Missing #root element')
 
 createRoot(root).render(
   <StrictMode>
-    <TooltipProvider>
-      <App />
-      <Toaster position="bottom-center" />
-    </TooltipProvider>
+    <MotionConfig reducedMotion="user">
+      <TooltipProvider>
+        <App />
+        <Toaster position="bottom-center" />
+      </TooltipProvider>
+    </MotionConfig>
   </StrictMode>,
 )
