@@ -11,10 +11,12 @@ const PORT = 4174
 const BASE = `http://localhost:${PORT}`
 const path = (p: string) => new URL(`../${p}`, import.meta.url).pathname.replace(/^\/(\w:)/, '$1')
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
-  shell: true,
-  stdio: 'ignore',
-})
+// Start Vite directly (no shell), so killing it at the end really stops the server.
+const server = spawn(
+  process.execPath,
+  [path('node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort'],
+  { stdio: 'ignore' },
+)
 for (let i = 0; ; i++) {
   try {
     if ((await fetch(BASE)).ok) break

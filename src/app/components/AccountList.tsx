@@ -1,6 +1,6 @@
 import { useWindowVirtualizer } from '@tanstack/react-virtual'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import type { Account } from '@/core'
+import { profileUrl, type Account } from '@/core'
 import { cn } from '@/app/lib/utils'
 import { Avatar } from './Avatar'
 
@@ -59,13 +59,20 @@ export function AccountList({
                 isDimmed && 'opacity-45',
               )}
             >
-              <Avatar username={account.username} />
-              <div className="min-w-0 flex-1">
-                <p className={cn('truncate font-medium', isDimmed && 'line-through decoration-1')}>
-                  @{account.username}
-                </p>
-                <p className="truncate text-sm text-muted-foreground">{detail(account)}</p>
-              </div>
+              <a
+                href={profileUrl(account.username)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-md hover:[&_p:first-child]:underline"
+              >
+                <Avatar username={account.username} />
+                <div className="min-w-0 flex-1">
+                  <p className={cn('truncate font-medium', isDimmed && 'line-through decoration-1')}>
+                    @{account.username}
+                  </p>
+                  <p className="truncate text-sm text-muted-foreground">{detail(account)}</p>
+                </div>
+              </a>
               <div className="flex shrink-0 items-center gap-1 sm:gap-2">{actions(account)}</div>
             </div>
           </li>

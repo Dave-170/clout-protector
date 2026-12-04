@@ -47,7 +47,7 @@ function IconAction({
 
 function OpenProfile({ username }: { username: string }) {
   return (
-    <Button variant="outline" size="lg" asChild className="px-3">
+    <Button variant="outline" size="lg" asChild className="hidden px-3 sm:inline-flex">
       <a
         href={profileUrl(username)}
         target="_blank"
@@ -55,7 +55,7 @@ function OpenProfile({ username }: { username: string }) {
         aria-label={`Open @${username}'s profile`}
       >
         <ExternalLink aria-hidden />
-        <span className="hidden sm:inline">Open profile</span>
+        Open profile
       </a>
     </Button>
   )
@@ -193,7 +193,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
       )}
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
-        <TabsList className="grid h-auto w-full grid-cols-2 sm:inline-flex sm:w-auto">
+        <TabsList className="grid w-full grid-cols-2 group-data-[orientation=horizontal]/tabs:h-auto sm:inline-flex sm:w-auto">
           {tabs.map((t) => (
             <TabsTrigger key={t.value} value={t.value} className="px-3 py-1.5">
               {t.label}

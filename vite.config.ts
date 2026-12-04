@@ -45,6 +45,9 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
+    // The app's main chunk is React, Radix and Motion: about 500 kB, 165 kB gzipped. The dashboard and
+    // JSZip load separately, on demand.
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       input: {
         landing: fileURLToPath(new URL('./index.html', import.meta.url)),

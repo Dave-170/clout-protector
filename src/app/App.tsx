@@ -1,5 +1,5 @@
 import { Code, FolderUp, Settings } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/app/components/ui/button'
 import {
@@ -9,7 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/app/components/ui/dialog'
-import { Dashboard } from './components/Dashboard'
 import { ExportDrop } from './components/ExportDrop'
 import { ExportGuide } from './components/ExportGuide'
 import { Mascot, Wordmark } from './components/Logo'
@@ -17,6 +16,9 @@ import { NotAffiliated } from './components/PrivacyNote'
 import { SettingsDialog } from './components/SettingsDialog'
 import { Welcome } from './components/Welcome'
 import { useCloutStore } from './useCloutStore'
+
+// The dashboard (lists, review mode, analysis) loads only once there's data to show.
+const Dashboard = lazy(() => import('./components/Dashboard').then((m) => ({ default: m.Dashboard })))
 
 export const REPO_URL = 'https://github.com/Dave-170/clout-protector'
 
@@ -78,7 +80,11 @@ export function App() {
           </div>
         )}
         {status === 'welcome' && <Welcome onFiles={loadExport} onDemo={store.startDemo} />}
-        {status === 'ready' && session && <Dashboard key={session.takenAt} session={session} store={store} />}
+        {status === 'ready' && session && (
+          <Suspense fallback={<div className="min-h-[60dvh]" aria-busy="true" />}>
+            <Dashboard key={session.takenAt} session={session} store={store} />
+          </Suspense>
+        )}
       </main>
 
       <footer className="border-t">
