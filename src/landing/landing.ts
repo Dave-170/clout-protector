@@ -49,18 +49,63 @@ function setupSort() {
     out: stage.querySelector<HTMLElement>('.cp-slots[data-side="out"]'),
   }
 
-  let layout: { pile: { x: number; y: number }[]; target: { x: number; y: number }[] } | undefined
+  type Spot = { x: number; y: number; tilt: number }
+  let layout: { crowd: Spot[]; target: Spot[] } | undefined
+
+  /** One loose, readable crowd: names packed into centred rows with a little jitter, none overlapping. */
+  function crowdLayout(
+    centreX: number,
+    centreY: number,
+    maxWidth: number,
+    rowH: number,
+    gap: number,
+  ): Spot[] {
+    const rows: Tag[][] = [[]]
+    let used = 0
+    for (const t of tags) {
+      const row = rows[rows.length - 1]!
+      if (row.length && used + gap + t.width > maxWidth) {
+        rows.push([t])
+        used = t.width
+      } else {
+        used += (row.length ? gap : 0) + t.width
+        row.push(t)
+      }
+    }
+    const spots: Spot[] = []
+    const top = centreY - (rows.length * rowH) / 2
+    rows.forEach((row, r) => {
+      const width = row.reduce((sum, t) => sum + t.width, 0) + gap * (row.length - 1)
+      // Alternate rows lean left and right so it reads as a crowd, not a table.
+      let x = centreX - width / 2 + (r % 2 ? gap * 0.6 : -gap * 0.6)
+      for (const t of row) {
+        const i = t.order
+        spots[i] = {
+          x: x + ((i * 7) % 5) - 2,
+          y: top + r * rowH + ((i * 5) % 7) - 3,
+          tilt: ((i % 5) - 2) * 1.6,
+        }
+        x += t.width + gap
+      }
+    })
+    return spots
+  }
 
   function measure() {
     if (!stage) return
     const s = stage.getBoundingClientRect()
     for (const t of tags) t.width = t.el.offsetWidth
     const rowH = phone.matches ? 40 : 50
-    const pileX = s.width / 2
-    const pileY = phone.matches ? s.height / 2 : s.height * 0.62
-    const target = tags.map((t) => {
+    const inBox = slots.in?.getBoundingClientRect()
+    const inTop = inBox ? inBox.top - s.top : s.height * 0.3
+    // Desktop: the crowd straddles the post, level with where the columns will fill.
+    // Phone: it waits on the inside, between the first line and the rope.
+    const crowd = phone.matches
+      ? crowdLayout(s.width / 2, (inTop + s.height / 2) / 2, s.width - 40, 42, 10)
+      : crowdLayout(s.width / 2, inTop + (inBox?.height ?? 256) / 2, Math.min(s.width * 0.62, 780), 54, 18)
+    const target = tags.map((t): Spot => {
       const box = slots[t.side]?.getBoundingClientRect()
-      if (!box) return { x: pileX, y: pileY }
+      if (!box) return crowd[t.order]!
       const perSide = tags.filter((o) => o.side === t.side).length
       // Two columns on a phone too, so eight names fit above the rope.
       const cols = phone.matches ? 2 : clamp(Math.floor(box.width / 190), 1, 2)
@@ -73,14 +118,9 @@ function setupSort() {
       const cellLeft =
         t.side === 'in' ? box.right - s.left - (col + 1) * cellW : box.left - s.left + col * cellW
       const x = t.side === 'in' ? cellLeft + cellW - t.width - 8 : cellLeft + 8
-      return { x: Math.max(4, Math.min(x, s.width - t.width - 4)), y: fromTop + row * rowH }
+      return { x: Math.max(4, Math.min(x, s.width - t.width - 4)), y: fromTop + row * rowH, tilt: 0 }
     })
-    // A loose, slightly messy pile on the rope: one crowd.
-    const pile = tags.map((t, i) => ({
-      x: pileX - t.width / 2 + ((i % 3) - 1) * 26 + (i % 2 ? 9 : -7),
-      y: pileY - 20 - (tags.length - i) * (phone.matches ? 5 : 7),
-    }))
-    layout = { pile, target }
+    layout = { crowd, target }
   }
 
   function render() {
@@ -89,15 +129,22 @@ function setupSort() {
     const p = reduce ? 1 : pinnedProgress(act!)
     let signature = 0
     for (const t of tags) {
-      // Authored silence until 0.18, then names leave the pile one after another.
-      const start = 0.2 + t.order * 0.034
+      // Names start leaving the crowd soon after the pin and keep going, one after
+      // another, so some name is always on the move until the sort is done (p ~0.71).
+      const start = 0.05 + t.order * 0.042
       const k = easeInOut(clamp((p - start) / 0.2))
-      const from = layout.pile[t.order]!
+      const from = layout.crowd[t.order]!
       const to = layout.target[t.order]!
-      const x = from.x + (to.x - from.x) * k
+      // While a name waits its turn the crowd mills about a little with the scroll;
+      // once it has landed, a ghost keeps bobbing.
+      const wait = reduce ? 0 : 1 - k
+      const millX = Math.sin(p * 17 + t.order * 1.7) * 5 * wait
+      const millY = Math.cos(p * 13 + t.order * 2.3) * 3 * wait
+      const bob = !reduce && t.side === 'out' ? Math.sin(p * 22 + t.order) * 3 * clamp((p - 0.72) / 0.1) : 0
+      const x = from.x + (to.x - from.x) * k + millX
       // A small hop over the rope on the way across.
-      const y = from.y + (to.y - from.y) * k - Math.sin(k * Math.PI) * 26
-      const tilt = (1 - k) * ((t.order % 5) - 2) * 4
+      const y = from.y + (to.y - from.y) * k - Math.sin(k * Math.PI) * 24 + millY + bob
+      const tilt = from.tilt * (1 - k)
       t.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`
       t.el.style.zIndex = String(k > 0 && k < 1 ? 30 : 10 + t.order)
       const g = t.side === 'out' ? clamp((k - 0.35) / 0.45) : 0

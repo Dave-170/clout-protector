@@ -75,7 +75,7 @@
 
     <main id="top">
       <!-- 1 · CURIOSITY: the split at 50/50, both headlines on the first screen. -->
-      <section class="cp-hero" data-sc-act="pin" data-sc-span="1.4" aria-labelledby="hero-title">
+      <section class="cp-hero" data-sc-act="pin" data-sc-span="1.3" aria-labelledby="hero-title">
         <div data-sc-stage class="cp-split">
           <div class="cp-col cp-col--in">
             <a class="cp-brand" href="./" aria-label="Clout Protector">
@@ -88,21 +88,21 @@
               <h1
                 id="hero-title"
                 class="sc-display cp-hero__title"
-                data-sc-cue="0 1 0 0.14"
+                data-sc-cue="0 1 0 0"
                 data-sc-kinetic="lines"
               >
                 Who's ghosting your follow?
               </h1>
-              <p class="cp-hero__sub" data-sc-cue="0 1 0 0.14">
+              <p class="cp-hero__sub" data-sc-cue="0 1 0 0">
                 Drop in your Instagram export and see everyone you follow who doesn't follow you back.
               </p>
-              <div data-sc-cue="0 1 0 0.14">
+              <div data-sc-cue="0 1 0 0">
                 <a class="cp-cta" href="./app/">Open the app</a>
               </div>
             </div>
           </div>
           <div class="cp-col cp-col--out">
-            <p class="cp-hero__out" data-sc-cue="0 1 0 0.14">
+            <p class="cp-hero__out" data-sc-cue="0 1 0 0">
               Outside the rope: the people who never followed back.
             </p>
             <div class="cp-scene" aria-hidden="true">
@@ -162,7 +162,7 @@
       </section>
 
       <!-- 2 · SUSPENSE then DELIGHT (the peak): the page runs the follow-back check on a sample. -->
-      <section class="cp-sort" data-sc-act="pin" data-sc-span="3.4" aria-labelledby="sort-title">
+      <section class="cp-sort" data-sc-act="pin" data-sc-span="3" aria-labelledby="sort-title">
         <div
           data-sc-stage
           class="cp-split cp-sort__stage"
@@ -172,11 +172,11 @@
           <h2 id="sort-title" class="cp-visually-hidden">The rope sorts your following list</h2>
           <div class="cp-col cp-col--in">
             <div class="cp-lines">
-              <p class="cp-line" data-sc-cue="0 0.34 0 0.06">Your following list looks like one crowd.</p>
-              <p class="cp-line" data-sc-cue="0.3 0.66 0.06 0.06">
+              <p class="cp-line" data-sc-cue="0 0.29 0 0.14">Your following list looks like one crowd.</p>
+              <p class="cp-line" data-sc-cue="0.29 0.64 0.14 0.14">
                 Clout Protector checks every name against who follows you.
               </p>
-              <p class="cp-line" data-sc-cue="0.62 1 0.06 0.1">
+              <p class="cp-line" data-sc-cue="0.64 1 0.12 0">
                 Most of them follow you back. They stay inside.
               </p>
             </div>
@@ -184,13 +184,13 @@
           </div>
           <div class="cp-col cp-col--out">
             <div class="cp-lines">
-              <p class="cp-line" data-sc-cue="0 0.34 0 0.06">
+              <p class="cp-line" data-sc-cue="0 0.29 0 0.14">
                 But some of them have never followed you back.
               </p>
-              <p class="cp-line" data-sc-cue="0.3 0.66 0.06 0.06">
+              <p class="cp-line" data-sc-cue="0.29 0.64 0.14 0.14">
                 Anyone who doesn't follow back ends up out here.
               </p>
-              <p class="cp-line" data-sc-cue="0.62 1 0.06 0.1">
+              <p class="cp-line" data-sc-cue="0.64 1 0.12 0">
                 Now you can see them. Unfollow, or keep them on purpose.
               </p>
             </div>
@@ -263,9 +263,8 @@
               <h2 class="sc-display cp-h2">Three steps. No password.</h2>
               <ol class="cp-steps">
                 <li>
-                  <strong>Request your export.</strong> In Instagram, open Accounts Center, then Your
-                  information and permissions, then Export your information. Pick Followers and following, All
-                  time, JSON.
+                  <strong>Request your export.</strong> Instagram builds a file of who you follow and who
+                  follows you. The guide further down shows exactly where to ask for it.
                 </li>
                 <li>
                   <strong>Drop the zip in.</strong> Instagram emails you when it's ready. Drop the zip onto
@@ -329,7 +328,62 @@
         </div>
       </section>
 
-      <!-- 5 · RESOLVE: the post travels to the edge and the rope closes across the page. -->
+      <!-- 5 · READY: the route to the export, the one thing the reader has to fetch themselves. -->
+      <section class="cp-flow cp-export" data-sc-act="flow" aria-labelledby="export-title">
+        <div class="cp-split cp-split--flow">
+          <div class="cp-col cp-col--in">
+            <div class="cp-stack" data-sc-in data-sc-stagger="60">
+              <h2 id="export-title" class="sc-display cp-h2">Get your export.</h2>
+              <p class="cp-lede">Instagram packs up your followers for you. Here's the way in.</p>
+              <ol class="cp-steps">
+                <li>
+                  Open <strong>Accounts Center</strong>, then
+                  <strong>Your information and permissions</strong>, then
+                  <strong>Export your information</strong>. Older versions of the app call it Download your
+                  information.
+                </li>
+                <li>
+                  Tap <strong>Create export</strong>, pick your Instagram account, then
+                  <strong>Export to device</strong>.
+                </li>
+                <li>
+                  Under <strong>Customize information</strong>, choose only
+                  <strong>Followers and following</strong>. It sits under Connections.
+                </li>
+                <li>
+                  Set the date range to <strong>All time</strong> and the format to <strong>JSON</strong>,
+                  then tap <strong>Start export</strong>.
+                </li>
+                <li>
+                  Instagram emails you when it's ready, usually within minutes to a day or two. Download the
+                  zip and drop it into the app.
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="cp-col cp-col--out">
+            <div class="cp-stack cp-export__go" data-sc-in data-sc-stagger="70">
+              <p class="cp-export__note">Start on Instagram's own export page.</p>
+              <div>
+                <a
+                  class="cp-cta cp-cta--out"
+                  href="https://accountscenter.instagram.com/info_and_permissions/dyi/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Open Instagram's export page<span class="cp-visually-hidden">
+                    (opens in a new tab)</span
+                  ></a
+                >
+              </div>
+              <p class="cp-export__fine">
+                You'll sign in on Instagram's own site. Clout Protector never sees your password.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · RESOLVE: the post travels to the edge and the rope closes across the page. -->
       <section class="cp-close" data-sc-act="pin" data-sc-span="1.3" aria-labelledby="close-title">
         <div data-sc-stage class="cp-close__stage" data-cp-close>
           <div class="cp-close__copy">

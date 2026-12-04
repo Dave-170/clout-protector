@@ -476,6 +476,45 @@ main {
   text-wrap: pretty;
 }
 
+/* ----------------------------------------------------------------- export -- */
+.cp-lede {
+  max-width: 38ch;
+  font-size: var(--sc-t-lg);
+  line-height: 1.45;
+  color: var(--sc-ink-soft);
+  text-wrap: pretty;
+}
+.cp-export .cp-steps {
+  max-width: 48ch;
+}
+.cp-export__go {
+  margin-left: auto;
+  max-width: 34ch;
+  padding-top: var(--sc-9);
+}
+.cp-export__note {
+  margin: 0;
+  font-family: var(--sc-font-display);
+  font-size: var(--sc-t-xl);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: var(--sc-track-snug);
+  text-wrap: balance;
+}
+.cp-export__fine {
+  margin: 0;
+  color: var(--sc-ink-soft);
+  text-wrap: pretty;
+}
+/* Leaves the site, so the arrow points out. */
+.cp-cta--out::after {
+  content: '↗';
+}
+.cp-cta:focus-visible {
+  outline: 3px solid var(--sc-ink);
+  outline-offset: 3px;
+}
+
 /* ------------------------------------------------------------------ close -- */
 .cp-close__stage {
   display: grid;
@@ -508,9 +547,10 @@ main {
   height: 60%;
   overflow: visible;
 }
-.cp-barrier__rope path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--cp-rope-draw, 0));
+/* Drawn left to right by clipping, which behaves the same at every width
+   (a dash on a non-scaling stroke does not). */
+.cp-barrier__rope {
+  clip-path: inset(-50% calc((1 - var(--cp-rope-draw, 0)) * 100%) -50% -2%);
 }
 .cp-barrier__post--left {
   position: absolute;
@@ -630,6 +670,18 @@ main {
   .cp-sort .cp-col--out::before {
     display: none;
   }
+  /* Ghosts land just under the rope and the words sit below them, so no name
+     crosses a line of text on its way out. */
+  .cp-sort .cp-col--out {
+    display: flex;
+    flex-direction: column;
+    padding-top: 2rem;
+  }
+  .cp-sort .cp-col--out .cp-slots {
+    order: -1;
+    margin: 0 0 var(--sc-4);
+    height: 5.5rem;
+  }
   .cp-sort__rope {
     display: block;
     position: absolute;
@@ -682,6 +734,10 @@ main {
   .cp-tools .cp-col--out .cp-pairs {
     padding-top: 0;
   }
+  .cp-export__go {
+    margin-left: 0;
+    padding-top: 0;
+  }
 
   .cp-close__copy {
     padding-top: 4rem;
@@ -701,6 +757,14 @@ main {
   .cp-post {
     transform: none;
     opacity: calc(1 - var(--cp-collapse, 0));
+  }
+  /* The closing rope is simply there, already drawn. */
+  .cp-barrier__rope {
+    clip-path: none;
+  }
+  .cp-barrier__post--left,
+  .cp-barrier__ghost {
+    opacity: 1;
   }
   .cp-barrier__ghost {
     transform: none;
