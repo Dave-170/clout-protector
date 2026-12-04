@@ -34,7 +34,13 @@ async function startDemo(page: Page) {
   await page.getByRole('button', { name: 'Try it with demo data' }).click()
   await page.getByTestId('leak-heading').waitFor()
   await page.getByRole('button', { name: 'Dismiss' }).click()
-  await page.waitForTimeout(400)
+  await settled(page)
+}
+
+/** Waits until the entrance animations have finished, so stills don't catch anything mid-fade. */
+async function settled(page: Page) {
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
+  await page.waitForTimeout(100)
 }
 
 // Still screenshots.
@@ -76,7 +82,8 @@ await gifPage.goto(`${BASE}/app/`)
 await gifPage.waitForTimeout(600)
 await frame(1600)
 await gifPage.getByRole('button', { name: 'Try it with demo data' }).click()
-await frames(4, 120)
+await frames(8, 120)
+await settled(gifPage)
 await frame(1800)
 await gifPage.getByRole('button', { name: 'Dismiss' }).click()
 await gifPage.mouse.wheel(0, 260)
