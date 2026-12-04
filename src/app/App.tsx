@@ -50,26 +50,32 @@ export function App() {
           <a href={import.meta.env.BASE_URL} className="rounded-md" aria-label="Clout Protector home">
             <Wordmark />
           </a>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-2">
             {status === 'ready' && (
-              <Button variant="ghost" onClick={() => setLoadOpen(true)}>
+              <Button variant="ghost" className="h-11 min-w-11 sm:h-10" onClick={() => setLoadOpen(true)}>
                 <FolderUp aria-hidden />
                 <span className="hidden sm:inline">Load new export</span>
                 <span className="sr-only sm:hidden">Load new export</span>
               </Button>
             )}
-            <Button variant="ghost" size="icon" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              className="size-11 sm:size-10"
+              aria-label="Settings"
+              onClick={() => setSettingsOpen(true)}
+            >
               <Settings aria-hidden />
             </Button>
           </div>
         </div>
         {session?.demo && (
           <div className="border-t border-primary/30 bg-primary/15">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm sm:px-6">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 px-4 py-1.5 text-sm sm:px-6">
               <span>
                 <strong>Demo mode.</strong> This is a made-up account. Nothing you do here is saved.
               </span>
-              <Button variant="link" className="h-auto p-0" onClick={store.exitDemo}>
+              <Button variant="link" className="h-auto px-0 py-1" onClick={store.exitDemo}>
                 {store.hasRealData ? 'Back to my data' : 'Use my own export'}
               </Button>
             </div>

@@ -64,7 +64,7 @@ export function StatsBar({ stats }: { stats: Analysis['stats'] }) {
           key={key}
           // On phones: three cards on the first row, two wider ones on the second.
           className={cn(
-            'group animate-in rounded-xl border p-3 transition-colors animation-duration-500 fade-in-0 fill-mode-backwards slide-in-from-bottom-2 hover:border-primary/40 sm:col-span-1',
+            'group animate-in rounded-xl border p-3 transition-colors animation-duration-500 fade-in-0 fill-mode-backwards slide-in-from-bottom-2 hover:border-primary/40 sm:col-span-1 sm:p-4',
             i < 3 ? 'col-span-2' : 'col-span-3',
             key === 'notFollowingBack' ? 'border-primary/40 bg-primary/10' : 'bg-card',
           )}

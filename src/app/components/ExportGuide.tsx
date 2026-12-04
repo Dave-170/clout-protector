@@ -132,9 +132,13 @@ export function ExportGuide({ className }: { className?: string }) {
           />
         </summary>
         <Tabs defaultValue="phone" className="px-4 pb-4">
-          <TabsList>
-            <TabsTrigger value="phone">Phone app</TabsTrigger>
-            <TabsTrigger value="web">Website</TabsTrigger>
+          <TabsList className="group-data-[orientation=horizontal]/tabs:h-auto">
+            <TabsTrigger value="phone" className="min-h-9 px-3">
+              Phone app
+            </TabsTrigger>
+            <TabsTrigger value="web" className="min-h-9 px-3">
+              Website
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="phone" className="mt-3">
             <NumberedSteps

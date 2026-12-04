@@ -99,7 +99,7 @@ export function ReviewMode({
                 </p>
                 <div className="mt-3 grid w-full gap-2">
                   {linksEnabled ? (
-                    <Button size="lg" asChild>
+                    <Button size="lg" asChild className="h-12 sm:h-10">
                       <ProfileLink username={current.username}>
                         <ExternalLink aria-hidden /> Open profile
                       </ProfileLink>
@@ -107,6 +107,7 @@ export function ReviewMode({
                   ) : (
                     <Button
                       size="lg"
+                      className="h-12 sm:h-10"
                       disabled
                       title="Demo accounts are made up, so there's no profile to open"
                     >
@@ -114,14 +115,14 @@ export function ReviewMode({
                     </Button>
                   )}
                   <div className="grid grid-cols-2 gap-2">
-                    <Button size="lg" variant="secondary" onClick={act.done}>
+                    <Button size="lg" variant="secondary" className="h-12 sm:h-10" onClick={act.done}>
                       <Check aria-hidden /> Done
                     </Button>
-                    <Button size="lg" variant="secondary" onClick={act.keep}>
+                    <Button size="lg" variant="secondary" className="h-12 sm:h-10" onClick={act.keep}>
                       <Star aria-hidden /> Keep
                     </Button>
                   </div>
-                  <Button variant="ghost" onClick={act.skip}>
+                  <Button variant="ghost" size="lg" onClick={act.skip}>
                     Skip for now
                   </Button>
                 </div>

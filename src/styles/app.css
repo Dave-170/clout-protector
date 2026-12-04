@@ -68,6 +68,9 @@
   }
   body {
     @apply min-h-dvh bg-background font-sans text-foreground antialiased;
+    /* viewport-fit=cover lets the page run under a phone's notch and home bar; keep content clear. */
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;

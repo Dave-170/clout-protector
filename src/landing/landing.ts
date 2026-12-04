@@ -171,10 +171,20 @@ function setupDivider() {
   const root = document.documentElement
   const close = document.querySelector<HTMLElement>('[data-cp-close]')
   const closeAct = close?.closest<HTMLElement>('[data-sc-act]')
+  const sortAct = document.querySelector<HTMLElement>('.cp-sort')
 
   return () => {
     const max = Math.max(document.documentElement.scrollHeight - innerHeight, 1)
     root.style.setProperty('--cp-page', clamp(scrollY / max).toFixed(4))
+    // The Inside and Outside labels name the two sides while the crowd sorts, then fade before
+    // the text sections scroll up underneath them.
+    if (sortAct) {
+      const end = sortAct.getBoundingClientRect().bottom
+      root.style.setProperty(
+        '--cp-labels',
+        clamp((end - innerHeight * 0.2) / (innerHeight * 0.25)).toFixed(4),
+      )
+    }
     if (!closeAct) return
     // Map the collapse across the close stage's whole arrival, not only its short pin.
     const rect = closeAct.getBoundingClientRect()

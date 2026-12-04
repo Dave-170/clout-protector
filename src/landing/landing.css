@@ -20,6 +20,13 @@
   --sc-font-mono: 'Inter Variable', system-ui, sans-serif;
   --sc-shadow-color: 150 20% 3%;
   --sc-z-stage: 2;
+  /* viewport-fit=cover lets the page run under a phone's notch, so the gutter never gets
+     narrower than the safe area. */
+  --sc-gutter: max(
+    clamp(1.25rem, 5vw, 5.5rem),
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
 }
 
 html {
@@ -108,13 +115,14 @@ body.cp {
   text-transform: uppercase;
   color: var(--sc-ink-soft);
   white-space: nowrap;
+  opacity: var(--cp-labels, 1);
 }
 .cp-post__label--in {
   right: 1.25rem;
 }
 .cp-post__label--out {
   left: 1.25rem;
-  opacity: calc(1 - var(--cp-collapse, 0) * 3);
+  opacity: min(var(--cp-labels, 1), calc(1 - var(--cp-collapse, 0) * 3));
 }
 
 /* ------------------------------------------------------------------ layout -- */
@@ -369,7 +377,7 @@ main {
   position: relative;
 }
 .cp-split--flow {
-  padding-block: clamp(5rem, 11vw, 9rem);
+  padding-block: clamp(4.5rem, 9vw, 7.5rem);
 }
 .cp-how .cp-split--flow {
   padding-top: clamp(3rem, 6vw, 5rem);
@@ -501,8 +509,9 @@ main {
   letter-spacing: var(--sc-track-snug);
   text-wrap: balance;
 }
-.cp-export__fine {
-  margin: 0;
+/* Closer to its button than the button is to the heading, but not touching it. */
+.cp-export__go > .cp-export__fine {
+  margin-top: var(--sc-3);
   color: var(--sc-ink-soft);
   text-wrap: pretty;
 }
@@ -594,7 +603,7 @@ main {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem 2rem;
-  padding: 1.25rem 4.5rem 1.5rem var(--sc-gutter);
+  padding: 1.25rem 4.5rem calc(1.5rem + env(safe-area-inset-bottom, 0px)) var(--sc-gutter);
   font-size: var(--sc-t-xs);
   color: var(--sc-ink-soft);
 }

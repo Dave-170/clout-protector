@@ -111,7 +111,7 @@ export function AccountList({
                   <p className="truncate text-sm text-muted-foreground">{detail(account)}</p>
                 </div>
               </ProfileLink>
-              <div className="flex shrink-0 items-center gap-1 sm:gap-2">{actions(account)}</div>
+              <div className="flex shrink-0 items-center gap-2">{actions(account)}</div>
             </div>
           </li>
         )

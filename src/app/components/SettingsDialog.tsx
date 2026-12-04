@@ -80,7 +80,7 @@ export function SettingsDialog({
 
         <section className="space-y-3">
           <div className="flex flex-col gap-1">
-            <Button variant="secondary" onClick={download} className="justify-start">
+            <Button variant="secondary" size="lg" onClick={download} className="justify-start">
               <Download aria-hidden /> Export my data
             </Button>
             <p className="text-xs text-muted-foreground">
@@ -88,7 +88,12 @@ export function SettingsDialog({
             </p>
           </div>
           <div className="flex flex-col gap-1">
-            <Button variant="secondary" onClick={() => fileInput.current?.click()} className="justify-start">
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => fileInput.current?.click()}
+              className="justify-start"
+            >
               <Upload aria-hidden /> Import my data
             </Button>
             <p className="text-xs text-muted-foreground">
@@ -109,7 +114,7 @@ export function SettingsDialog({
           </div>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" className="w-full justify-start">
+              <Button variant="destructive" size="lg" className="w-full justify-start">
                 <Trash2 aria-hidden /> Delete all my data
               </Button>
             </AlertDialogTrigger>

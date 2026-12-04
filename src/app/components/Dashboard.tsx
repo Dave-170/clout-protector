@@ -8,6 +8,7 @@ import { Input } from '@/app/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/app/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/app/components/ui/tabs'
 import { formatMonthYear, plural } from '@/app/lib/format'
+import { cn } from '@/app/lib/utils'
 import { INSTAGRAM_EXPORT_URL } from '@/app/lib/links'
 import { dismissPaceNote, isPaceNoteDismissed } from '@/app/lib/storage'
 import type { CloutStore, Session } from '@/app/useCloutStore'
@@ -43,7 +44,8 @@ function IconAction({
       title={label}
       aria-pressed={pressed}
       onClick={onClick}
-      className={className}
+      // 44px on phones, where these are thumb targets; 40px with a pointer.
+      className={cn('size-11 sm:size-10', className)}
     >
       {children}
     </Button>
@@ -150,7 +152,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
       </div>
       <div className="flex gap-2">
         <Select value={sort} onValueChange={(v) => setSort(v as SortOrder)}>
-          <SelectTrigger className="h-10 flex-1 sm:w-44" aria-label="Sort order">
+          <SelectTrigger className="flex-1 data-[size=default]:h-10 sm:w-44" aria-label="Sort order">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -161,7 +163,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
         </Select>
         {tab === 'leaks' && (
           <Select value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-            <SelectTrigger className="h-10 flex-1 sm:w-36" aria-label="Show">
+            <SelectTrigger className="flex-1 data-[size=default]:h-10 sm:w-36" aria-label="Show">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -182,7 +184,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
   )
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -259,7 +261,8 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
               </p>
               <Button
                 variant="ghost"
-                size="icon-sm"
+                size="icon-lg"
+                className="-my-2 -mr-2"
                 aria-label="Dismiss"
                 onClick={() => {
                   dismissPaceNote()
@@ -280,7 +283,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
       >
         <TabsList className="grid w-full grid-cols-2 group-data-[orientation=horizontal]/tabs:h-auto sm:inline-flex sm:w-auto">
           {tabs.map((t) => (
-            <TabsTrigger key={t.value} value={t.value} className="px-3 py-1.5">
+            <TabsTrigger key={t.value} value={t.value} className="min-h-10 px-3">
               {t.label}
               {t.count !== undefined && (
                 <span className="rounded-full bg-background/60 px-1.5 text-xs tabular-nums">{t.count}</span>
