@@ -26,6 +26,14 @@ export function compareSnapshots(before: Snapshot, after: Snapshot): Changes {
   }
 }
 
+/** Changes since the newest remembered export made before `current`, if there is one. */
+export function compareWithPrevious(snapshots: Snapshot[], current: Snapshot): Changes | undefined {
+  const previous = snapshots
+    .filter((s) => s.takenAt < current.takenAt)
+    .reduce<Snapshot | undefined>((best, s) => (!best || s.takenAt > best.takenAt ? s : best), undefined)
+  return previous && compareSnapshots(previous, current)
+}
+
 export function toSnapshot(data: FollowExport, takenAt: number): Snapshot {
   return {
     takenAt,

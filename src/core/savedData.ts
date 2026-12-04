@@ -1,5 +1,5 @@
 import type { UserState } from './analyze'
-import type { Snapshot } from './snapshots'
+import { sameAccounts, type Snapshot } from './snapshots'
 
 /** Everything the app keeps on the device between visits. */
 export interface SavedData extends UserState {
@@ -14,6 +14,26 @@ const VERSION = 1
 /** A problem with an imported data file, worded so it can be shown to the user as is. */
 export class ImportError extends Error {
   override name = 'ImportError'
+}
+
+/** How many past exports to remember. Each is just two lists of usernames. */
+export const MAX_SNAPSHOTS = 50
+
+/**
+ * Remembers a newly loaded export. Exports are kept in the order Instagram made them, so an older
+ * export loaded later still compares the right way round. Loading the same export twice adds nothing.
+ * When it's the newest export, ticks on accounts no longer followed are forgotten: the unfollow is confirmed.
+ */
+export function recordExport(saved: SavedData, snapshot: Snapshot): SavedData {
+  const before = saved.snapshots.filter((s) => s.takenAt <= snapshot.takenAt)
+  const after = saved.snapshots.filter((s) => s.takenAt > snapshot.takenAt)
+  const previous = before.at(-1)
+  const isDuplicate = previous !== undefined && sameAccounts(previous, snapshot)
+  const snapshots = isDuplicate ? saved.snapshots : [...before, snapshot, ...after].slice(-MAX_SNAPSHOTS)
+
+  if (after.length > 0) return { ...saved, snapshots }
+  const stillFollowing = new Set(snapshot.following)
+  return { ...saved, snapshots, done: saved.done.filter((name) => stillFollowing.has(name)) }
 }
 
 /** The file written by "Export my data". */

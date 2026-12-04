@@ -11,3 +11,9 @@ export interface FollowExport {
   followers: Account[]
   following: Account[]
 }
+
+/** An export as read from disk, dated by when Instagram made it. */
+export interface DatedExport extends FollowExport {
+  /** Milliseconds since the epoch. */
+  exportedAt: number
+}

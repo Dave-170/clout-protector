@@ -1,4 +1,4 @@
-import type { Account, FollowExport } from './types'
+import type { Account, DatedExport } from './types'
 
 interface StringListItem {
   href?: string
@@ -78,6 +78,8 @@ const FOLLOWING_FILE = /(^|\/)following\.(json|html?)$/i
 /** A file from the export, whether picked directly or found inside the zip. */
 interface Source {
   name: string
+  /** When the file was made: the zip entry's date, or the file's last-modified time. */
+  date: number
   text: () => Promise<string>
 }
 
@@ -90,10 +92,15 @@ async function expand(files: File[]): Promise<Source[]> {
         throw new ExportError(`${file.name} couldn't be opened as a zip. Try downloading it again.`)
       })
       zip.forEach((path, entry) => {
-        if (!entry.dir) sources.push({ name: path, text: () => entry.async('string') })
+        if (!entry.dir)
+          sources.push({ name: path, date: entry.date.getTime(), text: () => entry.async('string') })
       })
     } else {
-      sources.push({ name: file.webkitRelativePath || file.name, text: () => file.text() })
+      sources.push({
+        name: file.webkitRelativePath || file.name,
+        date: file.lastModified,
+        text: () => file.text(),
+      })
     }
   }
   // followers_1 before followers_2, whatever order the zip or picker gave.
@@ -123,20 +130,20 @@ async function read(source: Source): Promise<Account[]> {
  * Reads an Instagram "Download your information" export: the zip as sent, or the
  * followers and following files picked by hand, in JSON or HTML.
  */
-export async function readExport(files: File[]): Promise<FollowExport> {
+export async function readExport(files: File[]): Promise<DatedExport> {
   const followers: Account[] = []
   const following: Account[] = []
-  let found = false
+  let exportedAt = 0
   for (const source of await expand(files)) {
     if (FOLLOWERS_FILE.test(source.name)) followers.push(...(await read(source)))
     else if (FOLLOWING_FILE.test(source.name)) following.push(...(await read(source)))
     else continue
-    found = true
+    exportedAt = Math.max(exportedAt, source.date)
   }
-  if (!found) {
+  if (!exportedAt) {
     throw new ExportError(
       'No follower lists in these files. Request a new export that includes "Followers and following".',
     )
   }
-  return { followers: dedupe(followers), following: dedupe(following) }
+  return { followers: dedupe(followers), following: dedupe(following), exportedAt }
 }

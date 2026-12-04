@@ -82,6 +82,22 @@ describe('readExport', () => {
     expect(result.following.map((a) => a.username)).toEqual(['big_fan'])
   })
 
+  it('dates the export by when Instagram made it, not when it was loaded', async () => {
+    const made = new Date('2026-06-01T12:00:00Z')
+    const zip = new JSZip()
+    zip.file('connections/followers_and_following/following.json', '{"relationships_following": []}', {
+      date: made,
+    })
+    zip.file('connections/followers_and_following/followers_1.json', '[]', {
+      date: new Date('2026-05-31T09:00:00Z'),
+    })
+    const bytes = await zip.generateAsync({ type: 'arraybuffer' })
+    expect((await readExport([new File([bytes], 'export.zip')])).exportedAt).toBe(made.getTime())
+
+    const loose = new File(['[]'], 'followers_1.json', { lastModified: Date.parse('2026-02-02T00:00:00Z') })
+    expect((await readExport([loose])).exportedAt).toBe(Date.parse('2026-02-02T00:00:00Z'))
+  })
+
   it('reads HTML exports, the format Instagram picks by default', async () => {
     // Older layout: link text is the username. Newer layout: username in an h2, link to /_u/.
     const following = `<html><body><main>
