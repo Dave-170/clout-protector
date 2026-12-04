@@ -18,8 +18,7 @@ export default defineConfig({
       manifest: {
         name: 'Clout Protector',
         short_name: 'Clout Protector',
-        description:
-          'See who you follow that does not follow you back. Runs entirely on your device.',
+        description: 'See who you follow that does not follow you back. Runs entirely on your device.',
         start_url: `${base}app/`,
         scope: base,
         display: 'standalone',

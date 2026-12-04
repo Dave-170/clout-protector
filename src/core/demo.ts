@@ -12,12 +12,48 @@ function mulberry32(seed: number) {
 }
 
 const FIRST = [
-  'sleepy', 'crispy', 'cosmic', 'grumpy', 'velvet', 'turbo', 'mossy', 'lunar', 'spicy', 'feral',
-  'gentle', 'neon', 'soggy', 'retro', 'tiny', 'mighty', 'dusty', 'frosty', 'wobbly', 'sunny',
+  'sleepy',
+  'crispy',
+  'cosmic',
+  'grumpy',
+  'velvet',
+  'turbo',
+  'mossy',
+  'lunar',
+  'spicy',
+  'feral',
+  'gentle',
+  'neon',
+  'soggy',
+  'retro',
+  'tiny',
+  'mighty',
+  'dusty',
+  'frosty',
+  'wobbly',
+  'sunny',
 ]
 const SECOND = [
-  'waffle', 'otter', 'pigeon', 'noodle', 'cactus', 'goblin', 'bagel', 'walrus', 'pickle', 'llama',
-  'muffin', 'raccoon', 'dumpling', 'falcon', 'teacup', 'gecko', 'pretzel', 'badger', 'mango', 'yeti',
+  'waffle',
+  'otter',
+  'pigeon',
+  'noodle',
+  'cactus',
+  'goblin',
+  'bagel',
+  'walrus',
+  'pickle',
+  'llama',
+  'muffin',
+  'raccoon',
+  'dumpling',
+  'falcon',
+  'teacup',
+  'gecko',
+  'pretzel',
+  'badger',
+  'mango',
+  'yeti',
 ]
 const SUFFIX = ['', '_', '.', '_official', '.club', '_irl', '.daily', '_studio']
 
@@ -39,7 +75,10 @@ export function createDemoAccount(): DemoAccount {
   const makeName = () => {
     for (;;) {
       const n = random() < 0.4 ? String(Math.floor(random() * 99)) : ''
-      const name = `${pick(FIRST)}${pick(['_', '.', ''])}${pick(SECOND)}${n}${pick(SUFFIX)}`.replace(/[._]+$/, '')
+      const name = `${pick(FIRST)}${pick(['_', '.', ''])}${pick(SECOND)}${n}${pick(SUFFIX)}`.replace(
+        /[._]+$/,
+        '',
+      )
       if (!used.has(name)) {
         used.add(name)
         return name

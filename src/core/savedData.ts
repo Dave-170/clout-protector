@@ -21,8 +21,7 @@ export function exportState(data: SavedData): string {
   return JSON.stringify({ app: APP, version: VERSION, ...data }, null, 2)
 }
 
-const isStringList = (v: unknown): v is string[] =>
-  Array.isArray(v) && v.every((x) => typeof x === 'string')
+const isStringList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
 
 const isSnapshot = (v: unknown): v is Snapshot => {
   if (!v || typeof v !== 'object') return false
@@ -43,10 +42,17 @@ export function importState(text: string): SavedData {
     throw new ImportError("This isn't a Clout Protector data file. Choose a file made with Export my data.")
   }
   if (typeof file.version !== 'number' || file.version > VERSION) {
-    throw new ImportError('This file was made by a newer version of Clout Protector. Reload the app and try again.')
+    throw new ImportError(
+      'This file was made by a newer version of Clout Protector. Reload the app and try again.',
+    )
   }
   const { keep, done, snapshots } = file
-  if (!isStringList(keep) || !isStringList(done) || !Array.isArray(snapshots) || !snapshots.every(isSnapshot)) {
+  if (
+    !isStringList(keep) ||
+    !isStringList(done) ||
+    !Array.isArray(snapshots) ||
+    !snapshots.every(isSnapshot)
+  ) {
     throw new ImportError('This data file is damaged, so nothing was imported.')
   }
   return { keep, done, snapshots }

@@ -4,9 +4,7 @@ import { exportState, importState, type SavedData } from './savedData'
 const saved: SavedData = {
   keep: ['celeb_chef'],
   done: ['gym_cat'],
-  snapshots: [
-    { takenAt: Date.parse('2026-03-01'), followers: ['a'], following: ['a', 'gym_cat'] },
-  ],
+  snapshots: [{ takenAt: Date.parse('2026-03-01'), followers: ['a'], following: ['a', 'gym_cat'] }],
 }
 
 describe('importState', () => {

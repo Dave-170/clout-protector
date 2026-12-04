@@ -48,7 +48,12 @@ function IconAction({
 function OpenProfile({ username }: { username: string }) {
   return (
     <Button variant="outline" size="lg" asChild className="px-3">
-      <a href={profileUrl(username)} target="_blank" rel="noopener noreferrer" aria-label={`Open @${username}'s profile`}>
+      <a
+        href={profileUrl(username)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Open @${username}'s profile`}
+      >
         <ExternalLink aria-hidden />
         <span className="hidden sm:inline">Open profile</span>
       </a>
@@ -75,9 +80,13 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
   const [paceDismissed, setPaceDismissed] = useState(() => localStorage.getItem('pace-note') === 'dismissed')
   const deferredQuery = useDeferredValue(query.trim().toLowerCase().replace(/^@/, ''))
 
-  const analysis = useMemo(() => analyze(session.data, store.userState, sort), [session.data, store.userState, sort])
+  const analysis = useMemo(
+    () => analyze(session.data, store.userState, sort),
+    [session.data, store.userState, sort],
+  )
   const done = useMemo(() => new Set(store.userState.done), [store.userState.done])
-  const match = (list: Account[]) => (deferredQuery ? list.filter((a) => a.username.includes(deferredQuery)) : list)
+  const match = (list: Account[]) =>
+    deferredQuery ? list.filter((a) => a.username.includes(deferredQuery)) : list
 
   const leaks = match(
     analysis.notFollowingBack.filter((a) =>
@@ -97,7 +106,10 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
   const toolbar = (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
       <div className="relative flex-1">
-        <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden />
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
         <Input
           type="search"
           value={query}
@@ -139,10 +151,13 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
       <div className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl" data-testid="leak-heading">
+            <h1
+              className="font-display text-3xl font-bold tracking-tight sm:text-4xl"
+              data-testid="leak-heading"
+            >
               {leakHeading(analysis.stats.notFollowingBack)}
             </h1>
-            <p className="text-muted-foreground mt-1">
+            <p className="mt-1 text-muted-foreground">
               {analysis.stats.notFollowingBack
                 ? `${plural(todo.length, 'account')} to deal with, ${doneCount.toLocaleString('en')} done.`
                 : 'Everyone you follow follows you back, or is on your keep list.'}
@@ -158,10 +173,10 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
       </div>
 
       {!paceDismissed && analysis.stats.notFollowingBack > 0 && (
-        <div role="note" className="bg-card flex items-start gap-3 rounded-xl border p-4 text-sm">
+        <div role="note" className="flex items-start gap-3 rounded-xl border bg-card p-4 text-sm">
           <p className="flex-1">
-            <strong>Take it slow.</strong> Instagram may briefly block accounts that unfollow lots of people quickly. If
-            your list is long, spread it over a few days.
+            <strong>Take it slow.</strong> Instagram may briefly block accounts that unfollow lots of people
+            quickly. If your list is long, spread it over a few days.
           </p>
           <Button
             variant="ghost"
@@ -183,7 +198,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
             <TabsTrigger key={t.value} value={t.value} className="px-3 py-1.5">
               {t.label}
               {t.count !== undefined && (
-                <span className="bg-background/60 rounded-full px-1.5 text-xs tabular-nums">{t.count}</span>
+                <span className="rounded-full bg-background/60 px-1.5 text-xs tabular-nums">{t.count}</span>
               )}
             </TabsTrigger>
           ))}
@@ -210,7 +225,9 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
                 <>
                   <OpenProfile username={a.username} />
                   <IconAction
-                    label={done.has(a.username) ? `Mark @${a.username} as not done` : `Mark @${a.username} as done`}
+                    label={
+                      done.has(a.username) ? `Mark @${a.username} as not done` : `Mark @${a.username} as done`
+                    }
                     pressed={done.has(a.username)}
                     onClick={() => store.toggleDone(a.username)}
                   >
@@ -233,7 +250,7 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
             </EmptyState>
           ) : (
             <>
-              <p className="text-muted-foreground text-sm">They follow you, but you don't follow them.</p>
+              <p className="text-sm text-muted-foreground">They follow you, but you don't follow them.</p>
               <AccountList
                 key={`fans-${sort}-${deferredQuery}`}
                 label="Fans: accounts that follow you that you don't follow back"
@@ -249,8 +266,8 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
           {toolbar}
           {analysis.stats.kept === 0 ? (
             <EmptyState mood="sad" title="Nobody on the keep list">
-              Tap the star on anyone you're happy to follow without a follow-back, like celebrities or brands. They'll
-              move here and out of your main list.
+              Tap the star on anyone you're happy to follow without a follow-back, like celebrities or brands.
+              They'll move here and out of your main list.
             </EmptyState>
           ) : (
             <AccountList

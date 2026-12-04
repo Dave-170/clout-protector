@@ -88,7 +88,7 @@ export function ReviewMode({
                 <p className="text-xl font-semibold break-all" data-testid="review-username">
                   @{current.username}
                 </p>
-                <p className="text-muted-foreground text-sm">
+                <p className="text-sm text-muted-foreground">
                   {current.followedAt
                     ? `Following since ${formatMonthYear(current.followedAt)}. Never followed back.`
                     : "Doesn't follow you back."}
@@ -115,13 +115,14 @@ export function ReviewMode({
             ) : (
               <motion.div key="finished" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <EmptyState mood="happy" title="Rope secured">
-                  You've been through everyone in the queue. Load a fresh export in a few days to confirm the unfollows.
+                  You've been through everyone in the queue. Load a fresh export in a few days to confirm the
+                  unfollows.
                 </EmptyState>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
-        <p className="text-muted-foreground hidden text-center text-xs sm:block">
+        <p className="hidden text-center text-xs text-muted-foreground sm:block">
           Shortcuts: O open profile · D done · K keep · S skip
         </p>
       </DialogContent>

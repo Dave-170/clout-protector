@@ -64,7 +64,7 @@
     background: var(--background);
   }
   body {
-    @apply bg-background text-foreground min-h-dvh font-sans antialiased;
+    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;

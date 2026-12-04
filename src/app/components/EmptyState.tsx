@@ -2,15 +2,7 @@ import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { Mascot, type Mood } from './Logo'
 
-export function EmptyState({
-  mood,
-  title,
-  children,
-}: {
-  mood: Mood
-  title: string
-  children?: ReactNode
-}) {
+export function EmptyState({ mood, title, children }: { mood: Mood; title: string; children?: ReactNode }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -19,7 +11,7 @@ export function EmptyState({
     >
       <Mascot mood={mood} className="mb-4 size-28" />
       <h3 className="font-display text-xl font-semibold">{title}</h3>
-      {children && <div className="text-muted-foreground mt-2 max-w-sm text-balance">{children}</div>}
+      {children && <div className="mt-2 max-w-sm text-balance text-muted-foreground">{children}</div>}
     </motion.div>
   )
 }

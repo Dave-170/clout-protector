@@ -16,12 +16,12 @@ export function StatsBar({ stats }: { stats: Analysis['stats'] }) {
           key={key}
           className={
             key === 'notFollowingBack'
-              ? 'border-primary/40 bg-primary/10 rounded-xl border p-3'
-              : 'bg-card rounded-xl border p-3'
+              ? 'rounded-xl border border-primary/40 bg-primary/10 p-3'
+              : 'rounded-xl border bg-card p-3'
           }
         >
-          <dt className="text-muted-foreground text-xs sm:text-sm">{label}</dt>
-          <dd className="font-display mt-0.5 text-2xl font-bold tabular-nums sm:text-3xl" data-stat={key}>
+          <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
+          <dd className="mt-0.5 font-display text-2xl font-bold tabular-nums sm:text-3xl" data-stat={key}>
             {stats[key].toLocaleString('en')}
           </dd>
         </div>

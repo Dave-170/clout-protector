@@ -1,0 +1,10 @@
+dist
+dev-dist
+node_modules
+package-lock.json
+coverage
+test-results
+playwright-report
+private
+lab
+src/app/components/ui

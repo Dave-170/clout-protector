@@ -14,9 +14,7 @@ function jsonFile(name: string, value: unknown) {
 function newFollowingEntry(username: string, iso: string) {
   return {
     title: username,
-    string_list_data: [
-      { href: `https://www.instagram.com/_u/${username}`, timestamp: t(iso) },
-    ],
+    string_list_data: [{ href: `https://www.instagram.com/_u/${username}`, timestamp: t(iso) }],
   }
 }
 // Older exports leave `title` empty and put the username in `value`.
@@ -72,7 +70,9 @@ describe('readExport', () => {
     )
     zip.file(
       `${dir}following_hashtags.json`,
-      JSON.stringify({ relationships_following_hashtags: [newFollowingEntry('pizza', '2020-01-01T00:00:00Z')] }),
+      JSON.stringify({
+        relationships_following_hashtags: [newFollowingEntry('pizza', '2020-01-01T00:00:00Z')],
+      }),
     )
     const bytes = await zip.generateAsync({ type: 'arraybuffer' })
 
@@ -111,20 +111,16 @@ describe('readExport', () => {
     zip.file('your_instagram_activity/likes/liked_posts.json', '[]')
     const bytes = await zip.generateAsync({ type: 'arraybuffer' })
 
-    await expect(readExport([new File([bytes], 'export.zip')])).rejects.toThrow(
-      /Followers and following/,
-    )
+    await expect(readExport([new File([bytes], 'export.zip')])).rejects.toThrow(/Followers and following/)
   })
 
   it('reports a zip it cannot open', async () => {
-    await expect(readExport([new File(['not a zip'], 'export.zip')])).rejects.toThrow(
-      /export\.zip/,
-    )
+    await expect(readExport([new File(['not a zip'], 'export.zip')])).rejects.toThrow(/export\.zip/)
   })
 
   it('reports a damaged file instead of crashing', async () => {
-    await expect(
-      readExport([new File(['{"relationships_following": ['], 'following.json')]),
-    ).rejects.toThrow(/following\.json/)
+    await expect(readExport([new File(['{"relationships_following": ['], 'following.json')])).rejects.toThrow(
+      /following\.json/,
+    )
   })
 })

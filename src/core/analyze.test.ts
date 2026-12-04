@@ -25,12 +25,7 @@ describe('analyze', () => {
   it('splits accounts into not-following-back, fans and counts', () => {
     const result = analyze(data, { keep: [], done: [] })
 
-    expect(names(result.notFollowingBack)).toEqual([
-      'ancient_ally',
-      'celeb_chef',
-      'gym_cat',
-      'no_date_dan',
-    ])
+    expect(names(result.notFollowingBack)).toEqual(['ancient_ally', 'celeb_chef', 'gym_cat', 'no_date_dan'])
     expect(names(result.fans)).toEqual(['fan_fiona', 'fan_fred'])
     expect(result.stats).toEqual({
       followers: 3,

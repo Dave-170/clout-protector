@@ -2,7 +2,13 @@ import { Code, FolderUp, Settings } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/app/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/app/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/app/components/ui/dialog'
 import { Dashboard } from './components/Dashboard'
 import { ExportDrop } from './components/ExportDrop'
 import { ExportGuide } from './components/ExportGuide'
@@ -33,7 +39,7 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="bg-background/85 sticky top-0 z-30 border-b backdrop-blur">
+      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6">
           <a href={import.meta.env.BASE_URL} className="rounded-md" aria-label="Clout Protector home">
             <Wordmark />
@@ -52,7 +58,7 @@ export function App() {
           </div>
         </div>
         {session?.demo && (
-          <div className="bg-primary/15 border-primary/30 border-t">
+          <div className="border-t border-primary/30 bg-primary/15">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm sm:px-6">
               <span>
                 <strong>Demo mode.</strong> This is a made-up account. Nothing you do here is saved.
@@ -80,7 +86,7 @@ export function App() {
           <NotAffiliated />
           <a
             href={REPO_URL}
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs"
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
             <Code className="size-4" aria-hidden /> Open source on GitHub
           </a>
@@ -92,7 +98,8 @@ export function App() {
           <DialogHeader>
             <DialogTitle className="font-display text-xl">Load a new export</DialogTitle>
             <DialogDescription>
-              Clout Protector remembers your last export, so the Changes tab can show who unfollowed you since.
+              Clout Protector remembers your last export, so the Changes tab can show who unfollowed you
+              since.
             </DialogDescription>
           </DialogHeader>
           <ExportDrop compact onFiles={loadExport} />

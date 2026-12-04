@@ -56,12 +56,14 @@ export function ExportDrop({
         )}
       >
         {busy ? (
-          <Loader2 className="text-primary size-8 animate-spin" aria-hidden />
+          <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
         ) : (
-          <FileArchive className="text-primary size-8" aria-hidden />
+          <FileArchive className="size-8 text-primary" aria-hidden />
         )}
         <p className="font-medium">{busy ? 'Reading your export…' : label}</p>
-        <p className="text-muted-foreground text-sm">The zip as Instagram sent it, or its JSON or HTML files.</p>
+        <p className="text-sm text-muted-foreground">
+          The zip as Instagram sent it, or its JSON or HTML files.
+        </p>
         <Button onClick={() => input.current?.click()} disabled={busy} size={compact ? 'default' : 'lg'}>
           <Upload aria-hidden /> Choose file
         </Button>
@@ -81,7 +83,7 @@ export function ExportDrop({
         />
       </div>
       {error && (
-        <p role="alert" className="text-destructive mt-3 text-sm">
+        <p role="alert" className="mt-3 text-sm text-destructive">
           {error}
         </p>
       )}

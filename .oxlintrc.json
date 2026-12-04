@@ -4,6 +4,7 @@
   "ignorePatterns": ["dist", "dev-dist", "src/app/components/ui"],
   "rules": {
     "react/rules-of-hooks": "error",
+    "react/incompatible-library": "off",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
   }
 }

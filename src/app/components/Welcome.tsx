@@ -22,9 +22,9 @@ export function Welcome({
             <h1 className="font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl">
               Who's ghosting your follow?
             </h1>
-            <p className="text-muted-foreground mt-3 text-lg text-balance">
-              Drop in your Instagram export and see everyone you follow who doesn't follow you back. Then decide who
-              stays behind the rope.
+            <p className="mt-3 text-lg text-balance text-muted-foreground">
+              Drop in your Instagram export and see everyone you follow who doesn't follow you back. Then
+              decide who stays behind the rope.
             </p>
           </div>
         </div>
@@ -33,7 +33,9 @@ export function Welcome({
           <Button variant="secondary" size="lg" onClick={onDemo}>
             <Sparkles aria-hidden /> Try it with demo data
           </Button>
-          <span className="text-muted-foreground text-sm">No export yet? See how it works with a made-up account.</span>
+          <span className="text-sm text-muted-foreground">
+            No export yet? See how it works with a made-up account.
+          </span>
         </div>
       </motion.div>
       <motion.div

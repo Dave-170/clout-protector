@@ -6,7 +6,7 @@ import { EmptyState } from './EmptyState'
 import { ExportDrop } from './ExportDrop'
 
 function NameList({ names, empty }: { names: string[]; empty: string }) {
-  if (!names.length) return <p className="text-muted-foreground py-4 text-sm">{empty}</p>
+  if (!names.length) return <p className="py-4 text-sm text-muted-foreground">{empty}</p>
   return (
     <ul className="divide-y">
       {names.map((name) => (
@@ -40,8 +40,8 @@ export function ChangesView({
     return (
       <div className="space-y-6">
         <EmptyState mood="sad" title="Nothing to compare yet">
-          Clout Protector remembers each export you load. Load a fresh one in a week or two and this is where you'll
-          see who unfollowed you.
+          Clout Protector remembers each export you load. Load a fresh one in a week or two and this is where
+          you'll see who unfollowed you.
         </EmptyState>
         {olderDrop}
       </div>
@@ -55,15 +55,15 @@ export function ChangesView({
         {plural(changes.newFollowers.length, 'new follower')}.
       </p>
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="bg-card rounded-xl border p-4">
-          <h3 className="font-display flex items-center gap-2 text-lg font-semibold">
-            <UserMinus className="text-destructive size-5" aria-hidden /> Unfollowed you
+        <section className="rounded-xl border bg-card p-4">
+          <h3 className="flex items-center gap-2 font-display text-lg font-semibold">
+            <UserMinus className="size-5 text-destructive" aria-hidden /> Unfollowed you
           </h3>
           <NameList names={changes.unfollowedYou} empty="Nobody. Your clout is holding." />
         </section>
-        <section className="bg-card rounded-xl border p-4">
-          <h3 className="font-display flex items-center gap-2 text-lg font-semibold">
-            <UserPlus className="text-primary size-5" aria-hidden /> New followers
+        <section className="rounded-xl border bg-card p-4">
+          <h3 className="flex items-center gap-2 font-display text-lg font-semibold">
+            <UserPlus className="size-5 text-primary" aria-hidden /> New followers
           </h3>
           <NameList names={changes.newFollowers} empty="No new followers this time." />
         </section>

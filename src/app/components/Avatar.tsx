@@ -8,7 +8,7 @@ export function Avatar({ username, className }: { username: string; className?: 
     <span
       aria-hidden
       className={cn(
-        'font-display grid size-10 shrink-0 place-items-center rounded-full text-base font-semibold select-none',
+        'grid size-10 shrink-0 place-items-center rounded-full font-display text-base font-semibold select-none',
         className,
       )}
       style={{ background: `oklch(0.42 0.09 ${hue})`, color: `oklch(0.96 0.03 ${hue})` }}

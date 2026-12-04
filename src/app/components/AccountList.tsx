@@ -37,12 +37,7 @@ export function AccountList({
   })
 
   return (
-    <ul
-      ref={listRef}
-      aria-label={label}
-      className="relative"
-      style={{ height: virtualizer.getTotalSize() }}
-    >
+    <ul ref={listRef} aria-label={label} className="relative" style={{ height: virtualizer.getTotalSize() }}>
       {virtualizer.getVirtualItems().map((row) => {
         const account = accounts[row.index]
         if (!account) return null
@@ -53,7 +48,10 @@ export function AccountList({
             data-username={account.username}
             data-done={isDimmed || undefined}
             className="absolute inset-x-0 top-0"
-            style={{ height: ROW_HEIGHT, transform: `translateY(${row.start - virtualizer.options.scrollMargin}px)` }}
+            style={{
+              height: ROW_HEIGHT,
+              transform: `translateY(${row.start - virtualizer.options.scrollMargin}px)`,
+            }}
           >
             <div
               className={cn(
@@ -66,7 +64,7 @@ export function AccountList({
                 <p className={cn('truncate font-medium', isDimmed && 'line-through decoration-1')}>
                   @{account.username}
                 </p>
-                <p className="text-muted-foreground truncate text-sm">{detail(account)}</p>
+                <p className="truncate text-sm text-muted-foreground">{detail(account)}</p>
               </div>
               <div className="flex shrink-0 items-center gap-1 sm:gap-2">{actions(account)}</div>
             </div>

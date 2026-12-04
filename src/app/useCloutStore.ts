@@ -32,7 +32,9 @@ function withExport(saved: SavedData, data: FollowExport, takenAt: number): Save
   const snapshot = toSnapshot(data, takenAt)
   const last = saved.snapshots.at(-1)
   const snapshots =
-    last && sameAccounts(last, snapshot) ? saved.snapshots : [...saved.snapshots, snapshot].slice(-MAX_SNAPSHOTS)
+    last && sameAccounts(last, snapshot)
+      ? saved.snapshots
+      : [...saved.snapshots, snapshot].slice(-MAX_SNAPSHOTS)
   const stillFollowing = new Set(snapshot.following)
   return { ...saved, snapshots, done: saved.done.filter((name) => stillFollowing.has(name)) }
 }
@@ -151,7 +153,8 @@ export function useCloutStore() {
     hasRealData: !!realSession,
     userState: active,
     changes,
-    toggleKeep: (name: string) => updateActive((s) => ({ ...s, keep: toggle(s.keep, name), done: s.done.filter((n) => n !== name) })),
+    toggleKeep: (name: string) =>
+      updateActive((s) => ({ ...s, keep: toggle(s.keep, name), done: s.done.filter((n) => n !== name) })),
     toggleDone: (name: string) => updateActive((s) => ({ ...s, done: toggle(s.done, name) })),
     loadExport,
     startDemo,

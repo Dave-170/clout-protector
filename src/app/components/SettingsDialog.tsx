@@ -13,7 +13,13 @@ import {
   AlertDialogTrigger,
 } from '@/app/components/ui/alert-dialog'
 import { Button } from '@/app/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/app/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/app/components/ui/dialog'
 import { errorMessage } from '@/app/lib/errors'
 import { NotAffiliated, PrivacyNote } from './PrivacyNote'
 
@@ -66,7 +72,7 @@ export function SettingsDialog({
             <Button variant="secondary" onClick={download} className="justify-start">
               <Download aria-hidden /> Export my data
             </Button>
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs text-muted-foreground">
               Saves your keep list, ticks and past exports as a file. It doesn't include the export itself.
             </p>
           </div>
@@ -74,7 +80,9 @@ export function SettingsDialog({
             <Button variant="secondary" onClick={() => fileInput.current?.click()} className="justify-start">
               <Upload aria-hidden /> Import my data
             </Button>
-            <p className="text-muted-foreground text-xs">Replaces what's saved on this device with the file's contents.</p>
+            <p className="text-xs text-muted-foreground">
+              Replaces what's saved on this device with the file's contents.
+            </p>
             <input
               ref={fileInput}
               type="file"
@@ -98,14 +106,14 @@ export function SettingsDialog({
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete everything from this device?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This removes your loaded export, keep list, ticks and past exports. It can't be undone, so export
-                  your data first if you might want it back.
+                  This removes your loaded export, keep list, ticks and past exports. It can't be undone, so
+                  export your data first if you might want it back.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
-                  className="bg-destructive hover:bg-destructive/90 text-white"
+                  className="bg-destructive text-white hover:bg-destructive/90"
                   onClick={() => {
                     void deleteAll().then(() => {
                       onOpenChange(false)
