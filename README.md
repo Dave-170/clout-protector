@@ -1,5 +1,95 @@
-# Clout Protector
+<p align="center">
+  <img src="public/favicon.svg" width="96" height="96" alt="Clout Protector logo: a ghost behind a green velvet rope">
+</p>
 
-See who you follow on Instagram that doesn't follow you back. Clout Protector reads your Instagram data export in your browser; nothing is uploaded.
+<h1 align="center">Clout Protector</h1>
 
-Work in progress.
+<p align="center">
+  See who you follow on Instagram that doesn't follow you back. Your data never leaves your device.
+  <br>
+  <a href="https://dave-170.github.io/clout-protector/"><strong>Open Clout Protector</strong></a>
+</p>
+
+![Clout Protector demo: loading demo data, reviewing accounts one by one](docs/demo.gif)
+
+## What it does
+
+Request your data export from Instagram, drop the zip into Clout Protector, and it shows you:
+
+- **Who doesn't follow you back**, sorted by who you've followed longest. Each row says when you followed them.
+- **Review one by one**: open a profile, unfollow in Instagram, come back, tap **Done**. Keyboard shortcuts on desktop.
+- **A keep list** for celebrities and brands you're happy to follow anyway.
+- **Fans**: people who follow you that you don't follow back.
+- **Changes**: who unfollowed you and who followed you since your last export.
+- **Stats**: followers, following, mutuals, don't follow back, fans.
+
+No export yet? Try it with **demo data** on the app's first screen.
+
+| Phone                                                  | Desktop                                                    |
+| ------------------------------------------------------ | ---------------------------------------------------------- |
+| ![The list on a phone](docs/screenshots/app-phone.png) | ![The list on a desktop](docs/screenshots/app-desktop.png) |
+
+## Privacy
+
+- The export is read inside your browser tab. Nothing is uploaded.
+- No login, no password, no analytics and no trackers. Fonts and icons are bundled.
+- Your keep list, ticks and past exports are saved in this browser only. **Settings → Delete all my data** wipes them, and **Export my data** moves them to another device.
+- Clout Protector never follows or unfollows anyone. You do that yourself in Instagram, so there's no risk to your account from automation.
+
+Clout Protector is an independent open-source project. It is not affiliated with, endorsed by or connected to Instagram or Meta.
+
+## How it's built
+
+| Part                | Tools                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| App                 | React 19, TypeScript 7 (strict), Vite 8, Tailwind CSS 4, shadcn/ui, Motion, TanStack Virtual |
+| Landing page        | Hand-written HTML with the Scroll Craft scroll engine and SVG illustration                   |
+| Export reading      | JSZip, plus the browser's DOMParser for HTML exports                                         |
+| Storage             | IndexedDB on the device (idb-keyval)                                                         |
+| Offline and install | PWA via vite-plugin-pwa                                                                      |
+| Tests               | Vitest unit tests, Playwright end-to-end tests on desktop and phone sizes                    |
+| Quality             | oxlint, Prettier, GitHub Actions CI, Dependabot                                              |
+| Hosting             | GitHub Pages, deployed by GitHub Actions only when every check passes                        |
+
+```
+src/core/      Plain TypeScript, no React: reading exports, the analysis, comparisons, saved data, demo data
+src/app/       The React app at /app/
+src/landing/   The landing page's styles and scripts (index.html is its markup)
+tests/e2e/     Playwright tests
+scripts/       Icon and screenshot generators
+```
+
+The core logic has no UI code in it, so it's easy to test and to reuse. It was written test-first at four seams: `readExport` (zip, JSON or HTML in; followers and following out), `analyze` (lists, sort order and stats), `compareSnapshots` (who unfollowed you), and `importState` (validating a data file).
+
+`readExport` handles both the current and older Instagram export layouts: usernames in `title` or in `value`, profile links with or without `/_u/`, followers split across `followers_1.json`, `followers_2.json` and so on, and HTML exports.
+
+## Run it yourself
+
+You need Node 26 (see [.nvmrc](.nvmrc)) and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Then open http://localhost:5173 for the landing page and http://localhost:5173/app/ for the app.
+
+| Task                                  | Command                                                         |
+| ------------------------------------- | --------------------------------------------------------------- |
+| All checks                            | `npm run check`                                                 |
+| Unit tests                            | `npm test`                                                      |
+| End-to-end tests                      | `npx playwright install chromium` once, then `npm run test:e2e` |
+| Production build                      | `npm run build` (output in `dist/`)                             |
+| Format code                           | `npm run format`                                                |
+| Regenerate app icons                  | `npm run icons`                                                 |
+| Regenerate README screenshots and GIF | `npm run screenshots`                                           |
+
+To build for a sub-path, as GitHub Pages does, set `BASE_PATH`, for example `BASE_PATH=/clout-protector/ npm run build`.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE)
