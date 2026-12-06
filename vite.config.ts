@@ -53,7 +53,7 @@ export default defineConfig({
   },
   build: {
     // The app's main chunk is React, Radix and Motion: about 500 kB, 165 kB gzipped. The dashboard and
-    // JSZip load separately, on demand.
+    // zip.js load separately, on demand.
     chunkSizeWarningLimit: 600,
     rollupOptions: {
       input: {

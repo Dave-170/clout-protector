@@ -22,6 +22,7 @@ Node version is in `.nvmrc`. Install with `npm ci`.
 | End-to-end tests | `npm run test:e2e` (first time: `npx playwright install chromium`)                |
 | Format           | `npm run format`                                                                  |
 | App icons        | `npm run icons` (re-renders PNGs from `public/logo.svg` and `public/favicon.svg`) |
+| README images    | `npm run screenshots` (rebuilds, then retakes the screenshots and GIF in `docs/`) |
 
 ## Layout
 
@@ -29,6 +30,8 @@ Node version is in `.nvmrc`. Install with `npm ci`.
 - `src/app/`: the React app. `components/ui/` holds shadcn/ui components; edit them only when needed.
 - `src/landing/` and `index.html`: the Scroll Craft landing page. Never edit the Scroll Craft engine files (`scrollcraft.js`, `scrollcraft.css`); put page-specific behaviour in separate files.
 - `tests/e2e/`: Playwright tests, run on desktop and phone sizes against the production build.
+- `scripts/`: the icon and README screenshot generators.
+- `THIRD-PARTY-NOTICES.md`: licences for the Scroll Craft engine and the fonts. Keep it current when bundling someone else's code or assets.
 
 ## How to work
 
