@@ -1,3 +1,5 @@
+import { isFollowFile } from '@/core'
+
 /**
  * The files in a drop, including everything inside dropped folders. Windows' "Extract all" and
  * Safari's automatic unzip both leave a folder rather than the zip, and the export's files are
@@ -13,11 +15,11 @@ export async function droppedFiles(transfer: DataTransfer): Promise<File[]> {
 }
 
 /** The only files worth opening: a full export also holds thousands of photos and messages. */
-const WANTED = /^(followers(_\d+)?\.(json|html?)|following\.(json|html?)|.+\.zip)$/i
+const wanted = (name: string) => isFollowFile(name) || /\.zip$/i.test(name)
 
 async function filesIn(entry: FileSystemEntry): Promise<File[]> {
   if (entry.isFile) {
-    if (!WANTED.test(entry.name)) return []
+    if (!wanted(entry.name)) return []
     const file = await new Promise<File>((resolve, reject) =>
       (entry as FileSystemFileEntry).file(resolve, reject),
     )

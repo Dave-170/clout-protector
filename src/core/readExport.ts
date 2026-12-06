@@ -148,7 +148,8 @@ interface Source {
   text: () => Promise<string>
 }
 
-const isFollowFile = (name: string) => FOLLOWERS_FILE.test(name) || FOLLOWING_FILE.test(name)
+/** Whether a path names a followers or following file, in JSON or HTML. */
+export const isFollowFile = (name: string) => FOLLOWERS_FILE.test(name) || FOLLOWING_FILE.test(name)
 
 async function expand(files: File[]): Promise<Source[]> {
   const sources: Source[] = []

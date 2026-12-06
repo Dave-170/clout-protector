@@ -2,7 +2,7 @@
 export { analyze, type Analysis, type SortOrder, type UserState } from './analyze'
 export { avatarHue, avatarInitial } from './avatar'
 export { createDemoAccount, type DemoAccount } from './demo'
-export { ExportError, readExport } from './readExport'
+export { ExportError, isFollowFile, readExport } from './readExport'
 export {
   EMPTY_DATA,
   exportState,
