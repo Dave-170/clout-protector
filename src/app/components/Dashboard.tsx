@@ -1,7 +1,6 @@
 import { Check, ExternalLink, Layers, Search, Star, StarOff, TriangleAlert, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useDeferredValue, useMemo, useState } from 'react'
-import { toast } from 'sonner'
 import { analyze, type Account, type SortOrder } from '@/core'
 import { Button } from '@/app/components/ui/button'
 import { Input } from '@/app/components/ui/input'
@@ -10,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/app/components/ui/ta
 import { formatMonthYear, plural } from '@/app/lib/format'
 import { cn } from '@/app/lib/utils'
 import { INSTAGRAM_EXPORT_URL } from '@/app/lib/links'
+import { showLoadToast } from '@/app/lib/loadToast'
 import { dismissPaceNote, isPaceNoteDismissed } from '@/app/lib/storage'
 import type { CloutStore, Session } from '@/app/useCloutStore'
 import { AccountList } from './AccountList'
@@ -119,11 +119,9 @@ export function Dashboard({ session, store }: { session: Session; store: CloutSt
   const doneCount = analysis.notFollowingBack.length - todo.length
 
   async function addOlderExport(files: File[]) {
-    const result = await store.loadExport(files)
-    toast.success(
-      result === 'older'
-        ? 'Older export added. Changes now compares against it.'
-        : "That export is newer than the one on screen, so it's shown now.",
+    showLoadToast(
+      await store.loadExport(files),
+      "That export is newer than the one on screen, so it's shown now.",
     )
   }
 

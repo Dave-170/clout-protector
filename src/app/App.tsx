@@ -1,6 +1,5 @@
 import { Code, FolderUp, Settings } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { toast } from 'sonner'
 import { Button } from '@/app/components/ui/button'
 import {
   Dialog,
@@ -14,6 +13,7 @@ import { ExportGuide } from './components/ExportGuide'
 import { Mascot, Wordmark } from './components/Logo'
 import { NotAffiliated } from './components/PrivacyNote'
 import { REPO_URL } from './lib/links'
+import { showLoadToast } from './lib/loadToast'
 import { ProfileLinksContext } from './lib/profileLinks'
 import { SettingsDialog } from './components/SettingsDialog'
 import { Welcome } from './components/Welcome'
@@ -36,11 +36,7 @@ export function App() {
   async function loadExport(files: File[]) {
     const result = await store.loadExport(files)
     setLoadOpen(false)
-    toast.success(
-      result === 'older'
-        ? 'That export is older than the one on screen, so it was added to your history.'
-        : 'Export loaded.',
-    )
+    showLoadToast(result, 'Export loaded.')
   }
 
   return (

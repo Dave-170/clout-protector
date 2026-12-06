@@ -6,6 +6,7 @@ import {
   EMPTY_DATA,
   exportState,
   importState,
+  MAX_SNAPSHOTS,
   readExport,
   recordExport,
   removeExport,
@@ -31,7 +32,16 @@ export interface Session {
 type Status = 'loading' | 'welcome' | 'ready'
 
 /** What happened to a loaded export: it's now on screen, or it was older and went into the history. */
-export type LoadResult = 'current' | 'older'
+/**
+ * What loading an export did. An older export only joins the history: `compared` when Changes now
+ * compares against it, `history` when a newer past export sits between it and the one on screen.
+ */
+export type LoadResult =
+  | { kind: 'current' }
+  | { kind: 'compared' }
+  | { kind: 'history'; comparedWith: number }
+  | { kind: 'duplicate' }
+  | { kind: 'too-old' }
 
 const toggle = (list: string[], name: string) =>
   list.includes(name) ? list.filter((n) => n !== name) : [...list, name]
@@ -107,14 +117,31 @@ export function useCloutStore() {
   const loadExport = useCallback(
     async (files: File[]): Promise<LoadResult> => {
       const { exportedAt, recentOnly, ...data } = await readExport(files)
-      commitSaved(recordExport(savedRef.current, toSnapshot(data, exportedAt)))
-      if (realSession && exportedAt < realSession.takenAt) return 'older'
+      const before = savedRef.current
+      const next = recordExport(before, toSnapshot(data, exportedAt))
+      commitSaved(next)
+      if (realSession && exportedAt < realSession.takenAt) {
+        // An unchanged history means the export was a repeat, or older than everything a full history keeps.
+        const unchanged =
+          next.snapshots.length === before.snapshots.length &&
+          next.snapshots.every((s, i) => s === before.snapshots[i])
+        if (unchanged) {
+          // History is in date order, so the first entry is the oldest kept.
+          const oldest = before.snapshots[0]?.takenAt ?? -Infinity
+          const full = before.snapshots.length >= MAX_SNAPSHOTS
+          return { kind: full && exportedAt < oldest ? 'too-old' : 'duplicate' }
+        }
+        const comparedWith = next.snapshots.filter((s) => s.takenAt < realSession.takenAt).at(-1)?.takenAt
+        return comparedWith === exportedAt || comparedWith === undefined
+          ? { kind: 'compared' }
+          : { kind: 'history', comparedWith }
+      }
       const real: Session = { data, takenAt: exportedAt, demo: false, recentOnly }
       await storeLatest({ data, takenAt: exportedAt, recentOnly }).catch(warnNotSaved)
       setSession(real)
       setRealSession(real)
       setStatus('ready')
-      return 'current'
+      return { kind: 'current' }
     },
     [commitSaved, realSession],
   )

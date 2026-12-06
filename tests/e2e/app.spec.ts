@@ -77,6 +77,26 @@ test('an older export loaded later is compared the right way round', async ({ pa
   await expect(page.getByText(/Since your export from March 1, 2026/)).toBeVisible()
   await expect(page.getByRole('link', { name: '@flaky_fay' })).toBeVisible()
   await expect(page.getByText('Nobody. Your clout is holding.')).toHaveCount(0)
+  await expect(page.getByText('Older export added. Changes now compares against it.')).toBeVisible()
+
+  // An even older export joins the history, but Changes keeps comparing against March, and says so.
+  await page.getByTestId('export-input').setInputFiles({
+    name: 'january.zip',
+    mimeType: 'application/zip',
+    buffer: await exportZip('2026-01-15T12:00:00Z', ['mutual_mo', 'flaky_fay', 'old_only']),
+  })
+  await expect(
+    page.getByText(/added to your history\. Changes still compares against March 1, 2026/),
+  ).toBeVisible()
+  await expect(page.getByText(/Since your export from March 1, 2026/)).toBeVisible()
+
+  // Loading March again changes nothing, and says that too.
+  await page.getByTestId('export-input').setInputFiles({
+    name: 'march-again.zip',
+    mimeType: 'application/zip',
+    buffer: await exportZip('2026-03-01T12:00:00Z', ['mutual_mo', 'flaky_fay']),
+  })
+  await expect(page.getByText(/already in your history/)).toBeVisible()
 })
 
 test('loading a real-shaped export zip shows who does not follow back', async ({ page }) => {
