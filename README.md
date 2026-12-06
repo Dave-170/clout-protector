@@ -95,4 +95,4 @@ Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBU
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The landing page uses the MIT-licensed [Scroll Craft](https://github.com/nateherkai/scroll-craft) engine, and the site bundles the Inter and Bricolage Grotesque fonts (SIL Open Font License); see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
